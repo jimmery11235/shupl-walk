@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#153d39">
+<meta name="description" content="我把上政明镜湖边的一段路做成了街景。打开就站在崇文桥上，试试走到湖边那张长椅。">
+<title>云游 SHUPL · 明镜湖漫步</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23077c71'/%3E%3Cpath d='M5 19 34 7 24 33 18 22Z' fill='white'/%3E%3Cpath d='M18 22 34 7 15 20Z' fill='%23077c71'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="b1.webp" fetchpriority="high">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="walk">
+ <div id="scene" aria-label="拖动画面看四周"><canvas id="view"></canvas></div>
+ <div class="shade"></div><div id="steps"></div>
+ <div id="loader" aria-live="polite"><i></i><span>正在加载全景…</span><button hidden id="retry">重试</button></div>
+ <div class="head">
+  <button id="place" class="surface" aria-expanded="false" aria-controls="picker" title="搜索或切换地点">
+   <svg viewBox="0 0 40 40" id="brand"><rect width="40" height="40" rx="13" fill="#08786e"/><path d="M5 18.5 34 7 24 33 18.4 22.3Z" fill="#fff"/><path d="M18.4 22.3 34 7 14.7 20.2Z" fill="#08786e"/><path d="M18.4 22.3 16.4 29 21.3 27.8Z" fill="#bdeab8"/></svg>
+   <span class="placeText"><small>云游 SHUPL</small><strong id="name" aria-live="polite">崇文桥西</strong></span>
+   <span data-icon="down"></span>
+  </button>
+  <div class="actions surface">
+   <button data-icon="share" title="分享当前视角" id="share"></button>
+   <button data-icon="full" title="全屏" id="full"></button>
+   <button data-icon="help" title="操作与作品信息" id="info"></button>
+  </div>
+ </div>
+ <section id="picker" class="surface" hidden aria-label="地点列表">
+  <label><span data-icon="search"></span><input type="search" id="search" placeholder="搜索地点" autocomplete="off" aria-label="搜索地点"></label>
+  <div id="results"></div>
+ </section>
+ <aside id="mapbox" class="surface">
+  <div id="atlas"><canvas id="map" tabindex="0" aria-label="路线地图，点选沿线圆点可前往"></canvas></div>
+  <button id="maptoggle" aria-expanded="false" aria-controls="atlas"><span data-icon="map"></span><b>路线图</b><span data-icon="expand"></span></button>
+  <div id="tools" hidden>
+   <button data-icon="minus" id="mapout" title="缩小地图"></button><button data-icon="plus" id="mapin" title="放大地图"></button>
+   <button data-icon="locate" id="locate" title="显示当前位置"></button>
+  </div>
+ </aside>
+ <div class="right">
+  <button class="surface" id="compass" title="正北朝前"><i>N</i><svg viewBox="0 0 38 38"><path d="m19 4 6 15H13Z" fill="#e55547"/><path d="m19 34 6-15H13Z" fill="#9ba8ac"/></svg></button>
+  <div class="surface" id="zoom"><button id="plus" data-icon="plus" title="放大"></button><button id="minus" data-icon="minus" title="缩小"></button></div>
+ </div>
+ <div id="dock">
+  <div id="branches" hidden></div>
+  <div id="islands" hidden aria-label="下桥去小岛"></div>
+  <button id="back" data-icon="turn" title="转身"></button>
+  <button id="forward"><span data-icon="forward"></span><strong id="destination">往图书馆</strong></button>
+ </div>
+ <div id="hint" role="status"></div>
+ <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</main>
+<dialog id="about">
+ <div class="modalhead"><span>云游 SHUPL</span><button data-icon="close" title="关闭"></button></div>
+ <h1>明镜湖漫步</h1>
+ <p>你来过崇文桥吗？我把桥两头的小路也做了进去。往图书馆走，到了桥头可以左拐、右拐。走到桥中间，还能下去找找湖边的长椅。</p>
+ <div id="guide"><p><b>看四周</b>拖动画面，双指捏合或滚动鼠标缩放</p><p><b>往前走</b>点路上的白箭头，或点底部的地名</p><p><b>换地方</b>点左上角选地点，或在路线图上点圆点</p><p><b>用键盘</b>↑ ↓ 前进后退，← → 转向，M 开地图</p></div>
+ <p class="notes">我参考实拍和校园平面图建了模型，再从模型里渲染出这些全景。这里是个人作品，路线和距离以现场为准。<br>地图数据 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL 1.0</a>。网页代码采用 <a href="LICENSE" target="_blank" rel="noopener">GPL-3.0-only</a>。全景图和地图图片保留各自的版权。</p>
+</dialog>
+<dialog id="link"><div class="modalhead">分享当前视角<button data-icon="close" title="关闭"></button></div><input readonly aria-label="当前视角链接"></dialog>
+<noscript>请在浏览器里打开 JavaScript，再刷新页面。</noscript>
+<script src="route.js"></script>
+<script src="app.js"></script>
+</body></html>
