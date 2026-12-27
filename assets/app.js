@@ -219,7 +219,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=4.9.4';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=4.9.5';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -351,7 +351,7 @@ for(const [chain,outbound,inbound] of [
  ['gate','往庸夫楼','往南门'],['ms0','去南廊','回大道'],['mn0','去北廊','回大道'],
  ['md0','上西阶','下西阶'],['yf1','去门廊','回广场'],
  ['lwest0','往西门','回西广场'],['lw1','上西阶','回西广场'],
- ['ln0','往北院','往西广场'],['hc0','往图书馆','往庸夫楼'],['wc0','去西广场','回桥头'],['ls0','沿南岸','往西广场'],
+ ['ln0','往北院','往西广场'],['hc0','往北平台','往庸夫楼'],['wc0','去西广场','回桥头'],['ls0','沿南岸','往西广场'],
  ['n1','沿北岸','往崇文桥'],['s1','沿南岸','往崇文桥']
 ]){
  const route=lines.find(p=>p.includes(chain));
@@ -372,7 +372,7 @@ for(const [key,title] of Object.entries({
 const sidePaths={
  b3:[['去长椅','i1'],['柳树下','i3']],e6:[['校史馆','a30'],['摄影棚','a40']],
  g15:[['南廊','ms0']],g19:[['主教西阶','md0']],g20:[['主教西阶','md6']],g24:[['北廊','mn0']],
- hc41:[['西门','wc0'],['沿湖','ls0']],
+ yf0:[['东阶','hc0'],['门廊','yf1']],hc41:[['西门','wc0'],['沿湖','ls0']],
  libcross:[['西门','lw0'],['天马讲堂','ln0']]
 };
 
@@ -869,7 +869,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=4.9.4';
+const planUrl='assets/views/map.webp?v=4.9.5';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
