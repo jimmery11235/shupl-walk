@@ -1,7 +1,7 @@
 <h1 align="center">漫游上政</h1>
 
 <p align="center">
-  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#b3">上崇文桥</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
+  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#lw0">去图书馆</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
 </p>
 
 [![从崇文桥望向图书馆的插画，点图站到桥上](assets/guide/lake.webp)](https://jimmery11235.github.io/shupl-walk/#b8,-89,3,1.4)
@@ -15,7 +15,7 @@
 
 从[南门](https://jimmery11235.github.io/shupl-walk/)进来，沿着梧桐道一直走就到[庸夫楼](https://jimmery11235.github.io/shupl-walk/#yong)。半路向右拐，可以去[主教的西平台](https://jimmery11235.github.io/shupl-walk/#md2)看看。
 
-想看湖？点「路线图」里的「看全线」，选[崇文桥](https://jimmery11235.github.io/shupl-walk/#b3)就能过去。过了桥，再往前就是[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)。
+想去[图书馆西门](https://jimmery11235.github.io/shupl-walk/#lw0)，可以打开路线图，点「看全线」再选图书馆。沿广场往北走，左手边就是[天马讲堂](https://jimmery11235.github.io/shupl-walk/#ln2)。想看明镜湖，直接跳到[崇文桥头](https://jimmery11235.github.io/shupl-walk/#fork)，过了桥就是[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)。
 
 [![手机操作示例，左边是南门街景，右边是路线图。点图从南门开始。](assets/guide/walk.webp)](https://jimmery11235.github.io/shupl-walk/)
 
@@ -30,13 +30,13 @@
 <details>
 <summary><strong>English · Take a walk around SHUPL</strong></summary>
 
-[Start at the South Gate](https://jimmery11235.github.io/shupl-walk/) · [Meet on the bridge](https://jimmery11235.github.io/shupl-walk/#b3) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24)
+[Start at the South Gate](https://jimmery11235.github.io/shupl-walk/) · [Meet at the library](https://jimmery11235.github.io/shupl-walk/#lw0) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24)
 
 “I’m at the library.” “Which side? I can’t see you.”
 
 I turned some of my favourite walks around the Qingpu campus of Shanghai University of Political Science and Law into a panoramic tour. Found a good meeting spot? Tap **Share** in the top right. The link opens at the same spot, facing the same way.
 
-Walk straight from the South Gate to [Yongfu Building](https://jimmery11235.github.io/shupl-walk/#yong), or turn right along the way for [the west terrace of Mingde Building](https://jimmery11235.github.io/shupl-walk/#md2). To visit the lake, choose [Chongwen Bridge](https://jimmery11235.github.io/shupl-walk/#b3) on the map. Head east across the bridge to reach [Mingwen Courtyard](https://jimmery11235.github.io/shupl-walk/#e2).
+Walk straight from the South Gate to [Yongfu Building](https://jimmery11235.github.io/shupl-walk/#yong), or turn right along the way for [the west terrace of Mingde Building](https://jimmery11235.github.io/shupl-walk/#md2). Use the map to go to the library. Walk north across the plaza to [Tianma Lecture Hall](https://jimmery11235.github.io/shupl-walk/#ln2). For a lake view, jump to [Chongwen Bridge](https://jimmery11235.github.io/shupl-walk/#fork). Cross the bridge to reach [Mingwen Courtyard](https://jimmery11235.github.io/shupl-walk/#e2).
 
 Drag to look around. Tap a white arrow to walk, or choose a direction at a junction. Tap **快走** to slow down. To jump to a different spot, search at the top left or choose **路线图 → 看全线**. On a computer, use the arrow keys to move and turn, and **M** for the map.
 
@@ -44,13 +44,18 @@ Drag to look around. Tap a white arrow to walk, or choose a direction at a junct
 
 ## 这次更新了什么？
 
+**V4.9.4　图书馆西门和天马讲堂**
+
+- 开放图书馆西广场到西门台阶的街景。广场上向北拐，经过天马讲堂能走到北院转角。
+- 修正了图书馆门廊的收边和桥头栏杆。
+
+<details>
+<summary>以前的更新</summary>
+
 **V4.9.3　南门、庸夫楼和主教**
 
 - 开放[南门](https://jimmery11235.github.io/shupl-walk/#gate)到[庸夫楼门廊](https://jimmery11235.github.io/shupl-walk/#yf1)的街景。沿梧桐道走，路上可以拐进明德楼南廊、西平台和北廊。
 - 调整主教转角的玻璃和挑檐，补齐庸夫楼入口的柱子、台阶和横梁。
-
-<details>
-<summary>以前的更新</summary>
 
 **V4.9.2　明文苑的墙角和窗户**
 
