@@ -42,8 +42,13 @@ function framing(pt){
  if(pt.id==='ln2')return {yaw:3,pitch:6,zoom:.92};
  return {yaw:pt.yaw,pitch:pt.pitch,zoom:1};
 }
+const oldStops={"a30":"e6","a31":"e6","a32":"e6","a40":"e6","a41":"e6","a42":"e6","a43":"e6","lw2":"lw1","lw3":"lw1","md0":"g19","md1":"g19","md2":"g19","md3":"g19","md4":"g19","md5":"g19","md6":"g19","mn0":"g24","mn1":"g24","mn2":"g24","ms0":"g15","ms1":"g15","ms2":"g15","yf1":"yong"};
 function followURL(){
  const [id,y,p,z]=location.hash.slice(1).split(',');
+ if(Object.prototype.hasOwnProperty.call(oldStops,id)){
+  const dest=nodes[oldStops[id]];
+  return visit(dest.id,initialView(dest));
+ }
  const pt=Object.prototype.hasOwnProperty.call(nodes,id)?nodes[id]:nodes[net.start];
  const d=initialView(pt);
  visit(pt.id,{auto:y===undefined&&p===undefined&&z===undefined,yaw:isFinite(+y)?wrap(+y):d.yaw,pitch:isFinite(+p)?clamp(+p,-75,79):d.pitch,zoom:isFinite(+z)?clamp(+z,.74,2.1):d.zoom});
@@ -60,7 +65,7 @@ function vectors(direction=yaw,elevation=pitch){
 // Reuse the projection ray. Limit the extra shading to the disk's screen bounds.
 const paintSource = `
 precision highp float;
-uniform vec3 f,r,u,center,heading;
+uniform vec3 f,r,u,center,heading,normal;
 uniform vec2 res,lens;
 uniform float focal;
 vec2 local(vec2 v) {
@@ -72,12 +77,13 @@ float pixels(vec2 n,vec2 dx,vec2 dy) {
 void main(){
   vec2 q=(gl_FragCoord.xy-res*.5)/lens;
   vec3 v=f+q.x*r+q.y*u;
-  if(v.z>-.00001)discard;
-  float hit=center.z/v.z;
+  float den=dot(normal,v);
+  if(den>-.00001)discard;
+  float hit=dot(normal,center)/den;
   vec2 p=local(v.xy*hit-center.xy);
   // Local change over one CSS pixel, including foreshortening on a sloped view.
-  vec2 dx=local((r.xy-v.xy*(r.z/v.z))*(hit/focal));
-  vec2 dy=local((u.xy-v.xy*(u.z/v.z))*(hit/focal));
+  vec2 dx=local((r.xy-v.xy*(dot(normal,r)/den))*(hit/focal));
+  vec2 dy=local((u.xy-v.xy*(dot(normal,u)/den))*(hit/focal));
   float d=length(p);
   float inside=(1.-d)/pixels(p/max(.001,d),dx,dy);
   if(inside< -1.5)discard;
@@ -144,7 +150,7 @@ function makeGL(){
    gl.bindAttribLocation(program,0,'p');gl.linkProgram(program);
    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
    const vars={program};
-   for(const name of ['f','r','u','res','lens','center','heading','focal'])vars[name]=gl.getUniformLocation(program,name);
+   for(const name of ['f','r','u','res','lens','center','heading','normal','focal'])vars[name]=gl.getUniformLocation(program,name);
    return vars;
  }
  const bg=program(source),paint=program(paintSource);
@@ -179,7 +185,7 @@ function makeGL(){
      const x0=Math.max(0,Math.floor((X-rx)*sx)),x1=Math.min(w,Math.ceil((X+rx)*sx));
      const y0=Math.max(0,Math.floor((Y-ry)*sy)),y1=Math.min(h,Math.ceil((Y+ry)*sy));
      gl.scissor(x0,h-y1,x1-x0,y1-y0);
-     gl.uniform3fv(paint.center,ground.center);gl.uniform3fv(paint.heading,ground.heading);
+     gl.uniform3fv(paint.center,ground.center);gl.uniform3fv(paint.heading,ground.heading);gl.uniform3fv(paint.normal,ground.normal);
      gl.drawArrays(gl.TRIANGLES,0,3);
    }
    gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
@@ -219,7 +225,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=4.9.5';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=508';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -255,23 +261,19 @@ async function visit(id,view,via){
    if(next!==undefined){
     const bend=wrap(next-angle);
     if(Math.abs(bend)<57)yaw=wrap(angle+(innerHeight>innerWidth ? .88 : .73)*bend);
-    else if(links[id].length===2&&Math.abs(bend)<119)yaw=wrap(angle+(innerHeight>innerWidth ? .955 : .88)*bend);
+    else if((links[id].length===2||id==='libcross')&&Math.abs(bend)<119)yaw=wrap(angle+(innerHeight>innerWidth ? .955 : .88)*bend);
    }
    pitch=clamp(pitch,-6,innerHeight>innerWidth?2:5);
    if(id==='i1')pitch=Math.min(pitch,nodes.i1.pitch);
   }
   here=nodes[id];$('#name').textContent=here.name;
   document.title=here.name+' · 云游 SHUPL';
-  makeSteps();frameArrival(view);requestDraw();persist();$('#loader').hidden=true;
+  makeSteps();positionSteps();frameArrival(view);requestDraw();persist();$('#loader').hidden=true;
   if(still){
    const anim=still.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:view?'scale(1)':quick?'scale(1.08)':'scale(1.14)'}],{duration:view?245:quick?195:295,easing:'ease-out'});
    anim.onfinish=anim.oncancel=()=>still.remove();
   }
   if(first&&!location.hash.startsWith('#i'))intro();
-  if(!view&&from&&(id==='a31'||id==='a42')){
-   const side=from.y>here.y?'右':'左';
-   toast((id==='a31'?'校史馆':'摄影棚')+'在'+side+'手边',2600);
-  }
   prime(tag);
  }catch(err){
   if(tag!==token)return;
@@ -299,7 +301,7 @@ function ranked(back=false){
 }
 // The marker stays on the measured pavement immediately ahead. Only the
 // landing panorama changes. Never skip a junction, staircase, or sharp bend.
-const keepStops=new Set('g2 g9 yong ms1 mn1 md1 md2 md4 md5 hc25 libsq lw1 lw2 e0 e1 e2'.split(' '));
+const keepStops=new Set('g2 g9 g19 yong hc12 hc25 hc38 libsq lw1 e0 e1 e2 e6'.split(' '));
 const paceButton=$('#pace');
 let quick=true;
 try{quick=localStorage.getItem('shupl-pace')!=='slow'}catch(e){}
@@ -307,7 +309,7 @@ function planStep(first,start=here.id,fast=quick){
  let prev=start,id=first;
  const path=[start,first];
  let metres=dist(nodes[start],nodes[first]),curvature=0;
- while(fast&&links[id].length===2&&!keepStops.has(id)&&!/^i|^a/.test(id)&&path.length<4){
+ while(fast&&links[id].length===2&&!keepStops.has(id)&&!id.startsWith('i')&&path.length<4){
   const next=links[id].find(k=>k!==prev);
   if(!next||path.includes(next))break;
   const a=nodes[prev],b=nodes[id],c=nodes[next];
@@ -348,45 +350,33 @@ function prime(tag){
 // Directions are local, so both sides of the loop have meaningful names.
 const signs=new Map();
 for(const [chain,outbound,inbound] of [
- ['gate','往庸夫楼','往南门'],['ms0','去南廊','回大道'],['mn0','去北廊','回大道'],
- ['md0','上西阶','下西阶'],['yf1','去门廊','回广场'],
- ['lwest0','往西门','回西广场'],['lw1','上西阶','回西广场'],
- ['ln0','往北院','往西广场'],['hc0','往北平台','往庸夫楼'],['wc0','去西广场','回桥头'],['ls0','沿南岸','往西广场'],
+ ['gate','往庸夫楼','往南门'],
+ ['lwest0','往西门','回西广场'],['lw1','往正门','回西广场'],
+ ['ln0','绕北面','往西广场'],['hc0','往图书馆','往庸夫楼'],['wc0','去西广场','回桥头'],['ls0','沿南岸','往西广场'],
  ['n1','沿北岸','往崇文桥'],['s1','沿南岸','往崇文桥']
 ]){
  const route=lines.find(p=>p.includes(chain));
- if(!route)continue;
  route.slice(1).forEach((v,i)=>{const u=route[i];signs.set(u+'>'+v,outbound);signs.set(v+'>'+u,inbound)});
 }
 for(const [key,title] of Object.entries({
  'gate>g0':'进校门','g0>g1':'往入口','g1>g2':'进入南门','g2>g3':'进校门','g3>g4':'进校门',
  'g4>g5':'进校门','g5>g6':'往前走','g6>g7':'往前走','g7>g8':'过路口','g8>g9':'进梧桐道',
- 'g19>md0':'去主教','g20>md6':'去主教','md2>md3':'沿平台','md3>md2':'沿平台',
- 'md3>md4':'沿平台','md4>md3':'沿平台','md4>md5':'下西阶','md5>md6':'回大道',
- 'md6>g20':'回大道','md0>g19':'回大道','md5>md4':'上西阶','md6>md5':'上西阶',
- 'yong>yf0':'去庸夫楼','yf0>yong':'回南门','yf1>yf0':'下台阶',
+ 'yong>yf0':'往操场','yf0>yong':'往南门','yf0>hc0':'往操场','hc0>yf0':'往庸夫楼',
+ 'hc10>hc11':'沿操场走','hc11>hc10':'往庸夫楼',
  'hc41>wc0':'往西门','hc41>hc40':'过桥','hc41>ls0':'走南岸','libsq>wc2':'往南门',
- 'libcross>lw0':'往西门','lw0>lw1':'去台阶','lw1>lw0':'下广场','lw2>lw1':'下台阶','lw3>lw2':'下台阶',
+ 'libcross>lw0':'往西门','lw0>lw1':'到台阶前','lw1>lw0':'回广场',
  'ln24>n6':'往崇文桥','n6>ln24':'绕北面','ls21>s6':'往崇文桥','s6>ls21':'走南岸'
 }))signs.set(key,title);
 const sidePaths={
- b3:[['去长椅','i1'],['柳树下','i3']],e6:[['校史馆','a30'],['摄影棚','a40']],
- g15:[['南廊','ms0']],g19:[['主教西阶','md0']],g20:[['主教西阶','md6']],g24:[['北廊','mn0']],
- yf0:[['东阶','hc0'],['门廊','yf1']],hc41:[['西门','wc0'],['沿湖','ls0']],
- libcross:[['西门','lw0'],['天马讲堂','ln0']]
+ b3:[['去长椅','i1'],['柳树下','i3']],
+ hc41:[['西门','wc0'],['沿湖','ls0']],
+ libcross:[['正门','lw0'],['绕北侧','ln0']]
 };
 
 function label(id){
  const sign=signs.get(here.id+'>'+id);
  if(sign)return sign;
  const x=here.id;
- if(id==='e6'&&x[0]==='a')return '回中轴';
- if(id==='a31')return '到校史馆';
- if(id==='a42')return '到摄影棚';
- if(id==='a32'||id==='a43')return '穿过连廊';
- if(x==='a31'||x==='a42'||(x==='a41'&&id==='a40'))return '回中轴';
- if(id==='a30')return '往校史馆';
- if(id==='a40'||id==='a41')return '往摄影棚';
  if(id==='i1')return x==='i2'?'回桥上':'去小岛';
  if(id==='i2')return '去长椅';
  if(id==='i3')return '去柳树下';
@@ -405,26 +395,92 @@ function walk(back=false){
 // Surface samples in model metres [distance from the viewpoint, floor Z].
 // Use the pavement on either side of steps, not the interpolated camera height.
 const landings={
+ 'fork>n1':[5.6,0.132],
+ 'n1>fork':[4.4918,0.132],
+ 'n1>n2':[5.71313,0.132,-0.00107,-0.00027],
+ 'n2>n1':[5.88313,0.132],
+ 'n2>n3':[5.79844,0.132,0.00116,0.00041],
+ 'n3>n2':[5.6,0.132,3e-05,-0.00026],
+ 'n3>n4':[5.6,0.132,-0.00081,-0.00079],
+ 'n4>n3':[5.373,0.132,-0.00034,0.00074],
+ 'n4>n5':[5.88315,0.132,0.00038,-0.00058],
+ 'n5>n4':[5.6,0.132,-0.00021,0.00021],
+ 'n5>n6':[5.62807,0.132,-0.00092,0.0013],
+ 'n6>n5':[5.62807,0.132,-0.00094,0.00185],
+ 'fork>s1':[5.08747,0.132],
+ 's1>fork':[4.49247,0.132],
+ 's1>s2':[5.79829,0.132,-0.00068,0.00177],
+ 's2>s1':[5.79829,0.132,0.00046,0.00046],
+ 's2>s3':[5.45874,0.132,0.00067,-0.00029],
+ 's3>s2':[5.45874,0.132,0.00159,0.00139],
+ 's3>s4':[5.62749,0.132,0.00126,0.00105],
+ 's4>s3':[5.96749,0.132,0.00087,-0.00128],
+ 's4>s5':[5.5432,0.132,0.00069,-0.0008],
+ 's5>s4':[5.7982,0.132,0.00048,0.00029],
+ 's5>s6':[5.54294,0.132,0.00076,3e-05],
+ 's6>s5':[5.71294,0.132,0.00048,-0.00015],
+ 'fork>b0':[5.48,0.045],
+ 'b0>fork':[4.375,0.045],
+ 'b0>b1':[5.6,0.045],
+ 'b1>b0':[5.735,0.045],
+ 'b1>b2':[5.5718,0.045],
+ 'b2>b1':[5.5718,0.045],
+ 'b2>b3':[5.1467,0.045],
+ 'b3>b2':[5.1467,0.045],
+ 'b3>b4':[5.32692,0.045],
+ 'b4>b3':[5.6,0.045],
+ 'b4>b5':[6.415,0.045],
+ 'b5>b4':[5.31,0.045],
+ 'b5>b6':[5.6,0.045],
+ 'b6>b5':[5.055,0.045],
+ 'b6>b7':[5.905,0.045],
+ 'b7>b6':[5.82,0.045],
+ 'b7>b8':[5.6,0.096,-0.00017,0.0],
+ 'b8>b7':[5.565,0.045],
+ 'b8>e0':[4.715,0.098],
+ 'e0>b8':[5.6,0.098],
+ 'e0>e1':[5.735,0.13279,-0.0045,-2e-05],
+ 'e1>e0':[3.695,0.14216,-0.0045,0.0],
+ 'e1>e2':[5.395,0.063,-0.00921,0.00239],
+ 'e2>e1':[5.735,0.063,-0.00867,0.00225],
+ 'e2>e3':[5.6,0.07375],
+ 'e3>e2':[5.6,0.07684,-0.00376,0.0],
+ 'e3>e4':[5.6,0.07375,0.0,0.00025],
+ 'e4>e3':[5.6,0.07375,0.0,0.00025],
+ 'e4>e5':[5.6,0.08033,0.00173,-0.0],
+ 'e5>e4':[5.6,0.07375,0.00206,0.00018],
+ 'e5>e6':[5.6,0.07884],
+ 'e6>e5':[5.6,0.08118],
+ 'e6>e7':[5.6,0.07884],
+ 'e7>e6':[5.6,0.0804,-0.00142,0.0002],
+ 'e7>e8':[5.6,0.0804,-0.00032,0.0],
+ 'e8>e7':[5.6,0.0804],
+ 'b3>i1':[3.52103,-0.29151,-0.01294,-0.00051],
+ 'i1>b3':[4.296,0.045],
+ 'i1>i2':[2.9261,-0.305],
+ 'i2>i1':[2.9161,-0.2791,-0.0,-0.06374],
+ 'b3>i3':[3.66124,-0.29132,-0.01122,-0.03035],
+ 'i3>b3':[4.85124,0.045],
  'gate>g0':[5.6,0.053],
  'g0>gate':[5.6,0.053],
- 'g0>g1':[5.6,0.053],
+ 'g0>g1':[5.48,0.053],
  'g1>g0':[5.6,0.053],
- 'g1>g2':[4.2548,0.056],
+ 'g1>g2':[3.9048,0.056],
  'g2>g1':[4.2548,0.056],
  'g2>g3':[3.9873,0.081],
- 'g3>g2':[3.9873,0.16],
+ 'g3>g2':[3.38227,0.081],
  'g3>g4':[5.6,0.081],
  'g4>g3':[5.6,0.081],
- 'g4>g5':[5.6,0.069],
- 'g5>g4':[5.6,0.069],
- 'g5>g6':[5.6,0.069],
- 'g6>g5':[5.6,0.069],
- 'g6>g7':[4.9174,0.076],
- 'g7>g6':[4.9174,0.046],
- 'g7>g8':[5.6,0.063],
- 'g8>g7':[5.6,0.063],
- 'g8>g9':[5.5649,0.046],
- 'g9>g8':[5.5649,0.07479],
+ 'g4>g5':[5.6,0.07],
+ 'g5>g4':[5.6,0.07],
+ 'g5>g6':[5.6,0.07],
+ 'g6>g5':[5.6,0.07],
+ 'g6>g7':[4.9174,0.06682,-0.0,-0.00355],
+ 'g7>g6':[4.9174,0.06868,-0.0,-0.00164],
+ 'g7>g8':[4.885,0.069,0.0,0.0107],
+ 'g8>g7':[5.14,0.069,-0.0,-0.01053],
+ 'g8>g9':[5.5649,0.04781,-0.0,-0.00523],
+ 'g9>g8':[5.5649,0.05602,-0.00024,-0.00527],
  'g9>g10':[5.6,0.046],
  'g10>g9':[5.6,0.046],
  'g10>g11':[5.6,0.046],
@@ -433,99 +489,63 @@ const landings={
  'g12>g11':[5.6,0.046],
  'g12>g13':[5.6,0.046],
  'g13>g12':[5.6,0.046],
- 'g13>g14':[5.6,0.04675],
- 'g14>g13':[5.6,0.04675],
- 'g14>g15':[5.6,0.04675],
- 'g15>g14':[5.6,0.04675],
- 'g15>g16':[5.6,0.04675],
- 'g16>g15':[5.6,0.04675],
- 'g16>g17':[5.6,0.04675],
- 'g17>g16':[5.6,0.04675],
- 'g17>g18':[5.6,0.04675],
- 'g18>g17':[5.6,0.04675],
- 'g18>g19':[5.6,0.04675],
- 'g19>g18':[5.6,0.04675],
- 'g19>g20':[5.6,0.04675],
- 'g20>g19':[5.6,0.04675],
- 'g20>g21':[5.6,0.04675],
- 'g21>g20':[5.6,0.04675],
- 'g21>g22':[5.6,0.04675],
- 'g22>g21':[5.6,0.04715],
- 'g22>g23':[5.6,0.04675],
- 'g23>g22':[5.6,0.04675],
- 'g23>g24':[5.6,0.04675],
- 'g24>g23':[5.6,0.04675],
+ 'g13>g14':[5.6,0.046],
+ 'g14>g13':[5.6,0.046],
+ 'g14>g15':[5.6,0.046],
+ 'g15>g14':[5.6,0.046],
+ 'g15>g16':[5.6,0.046],
+ 'g16>g15':[5.6,0.046],
+ 'g16>g17':[5.6,0.046],
+ 'g17>g16':[5.6,0.046],
+ 'g17>g18':[5.6,0.046],
+ 'g18>g17':[5.6,0.046],
+ 'g18>g19':[5.6,0.046],
+ 'g19>g18':[5.6,0.046],
+ 'g19>g20':[5.6,0.046],
+ 'g20>g19':[5.6,0.046],
+ 'g20>g21':[5.6,0.046],
+ 'g21>g20':[5.6,0.046],
+ 'g21>g22':[5.6,0.046],
+ 'g22>g21':[5.6,0.046],
+ 'g22>g23':[5.6,0.046],
+ 'g23>g22':[5.6,0.046],
+ 'g23>g24':[5.6,0.046],
+ 'g24>g23':[5.6,0.046],
  'g24>g25':[5.6,0.046],
  'g25>g24':[5.6,0.046],
  'g25>g26':[5.6,0.046],
  'g26>g25':[5.6,0.046],
  'g26>g27':[5.6,0.046],
  'g27>g26':[5.6,0.046],
- 'g27>yong':[5.6,0.0395],
- 'yong>g27':[5.6,0.0395],
- 'g15>ms0':[5.6,0.046],
- 'ms0>g15':[5.6,0.046],
- 'ms0>ms1':[5.125,0.046],
- 'ms1>ms0':[5.125,0.046],
- 'ms1>ms2':[4.538,0.64273],
- 'ms2>ms1':[4.538,0.046],
- 'g24>mn0':[5.6,0.046],
- 'mn0>g24':[5.6,0.046],
- 'mn0>mn1':[5.125,0.046],
- 'mn1>mn0':[5.125,0.046],
- 'mn1>mn2':[4.538,0.64273],
- 'mn2>mn1':[4.538,0.046],
- 'g19>md0':[5.265,0.046],
- 'md0>g19':[5.265,0.046],
- 'md0>md1':[4.0,0.046],
- 'md1>md0':[4.0,0.046],
- 'md1>md2':[4.383,0.6565],
- 'md2>md1':[4.383,0.046],
- 'md2>md3':[4.658,0.6565],
- 'md3>md2':[4.658,0.6565],
- 'md3>md4':[4.718,0.6565],
- 'md4>md3':[4.718,0.6565],
- 'md4>md5':[4.383,0.046],
- 'md5>md4':[4.383,0.6565],
- 'md5>md6':[4.0,0.046],
- 'md6>md5':[4.0,0.046],
- 'md6>g20':[5.265,0.046],
- 'g20>md6':[5.265,0.046],
- 'yong>yf0':[5.6,0.046],
- 'yf0>yong':[5.6,0.046],
- 'yf0>yf1':[6.088,0.784],
- 'yf1>yf0':[6.088,0.118],
+ 'g27>yong':[5.6,0.046],
+ 'yong>g27':[5.6,0.046],
  'libsq>lwest0':[5.6,0.031],
- 'lwest0>libsq':[5.6,0.0455],
+ 'lwest0>libsq':[5.6,0.031],
  'lwest0>lwest1':[5.6,0.031],
  'lwest1>lwest0':[5.6,0.031],
  'lwest1>lwest2':[5.6,0.031],
- 'lwest2>lwest1':[5.6,0.025],
+ 'lwest2>lwest1':[5.6,0.031],
  'lwest2>libcross':[5.6,0.031],
  'libcross>lwest2':[5.6,0.031],
  'libcross>lw0':[5.6,0.031],
  'lw0>libcross':[5.6,0.031],
- 'lw0>lw1':[5.6,0.0455],
+ 'lw0>lw1':[5.6,0.031],
  'lw1>lw0':[5.6,0.031],
- 'lw1>lw2':[5.068,0.647],
- 'lw2>lw1':[5.068,0.031],
- 'lw2>lw3':[3.188,1.6105],
- 'lw3>lw2':[3.188,0.971],
  'libcross>ln0':[5.6,0.031],
  'ln0>libcross':[5.6,0.031],
- 'ln0>ln1':[5.6,0.03215],
+ 'ln0>ln1':[5.6,0.031],
  'ln1>ln0':[5.6,0.031],
  'ln1>ln2':[5.6,0.085],
- 'ln2>ln1':[5.6,0.079],
+ 'ln2>ln1':[5.6,0.085,0.0,0.00511],
  'ln2>ln3':[5.6,0.085],
  'ln3>ln2':[5.6,0.085],
  'ln3>ln4':[5.6,0.1231],
  'ln4>ln3':[5.6,0.1231],
  'ln4>ln5':[5.6,0.1231],
  'ln5>ln4':[5.6,0.1231],
- 'ln5>ln6':[5.6,0.1231],
+ 'ln5>ln6':[5.6,0.1231,-0.00032,-0.00023],
  'ln6>ln5':[5.6,0.1231],
- 'ln6>ln7':[5.6,0.1231],
+ 'ln6>ln7':[5.6,0.1231,0.00073,-0.00014],
  'ln7>ln6':[5.6,0.1231],
  'ln7>ln8':[5.6,0.1225],
  'ln8>ln7':[5.6,0.1225],
@@ -537,94 +557,96 @@ const landings={
  'ln11>ln10':[5.6,0.1225],
  'ln11>ln12':[5.6,0.1225],
  'ln12>ln11':[5.6,0.1225],
- 'ln12>ln13':[5.6,0.1105],
- 'ln13>ln12':[5.6,0.1105],
- 'ln13>ln14':[5.3567,0.1105],
- 'ln14>ln13':[5.3567,0.1105],
- 'ln14>ln15':[3.9252,0.112],
- 'ln15>ln14':[3.9252,0.1105],
- 'ln15>ln16':[5.6,0.112],
- 'ln16>ln15':[5.6,0.112],
- 'ln16>ln17':[5.6,0.104],
- 'ln17>ln16':[5.6,0.104],
- 'ln17>ln18':[5.6,0.104],
- 'ln18>ln17':[5.6,0.104],
- 'ln18>ln19':[5.6,0.104],
- 'ln19>ln18':[5.6,0.104],
- 'ln19>ln20':[5.6,0.104],
- 'ln20>ln19':[5.6,0.104],
- 'ln20>ln21':[5.6,0.12844],
- 'ln21>ln20':[5.6,0.11871],
- 'ln21>ln22':[5.6,0.081],
- 'ln22>ln21':[5.6,0.081],
- 'ln22>ln23':[5.3499,0.081],
- 'ln23>ln22':[5.3499,0.081],
- 'ln23>ln24':[5.0713,0.081],
- 'ln24>ln23':[5.0713,0.081],
- 'ln24>n6':[4.7819,0.132],
- 'n6>ln24':[4.7819,0.081],
- 'yf0>hc0':[5.6,0.1255],
- 'hc0>yf0':[5.6,0.118],
- 'hc0>hc1':[5.6,0.118],
- 'hc1>hc0':[5.6,0.118],
- 'hc1>hc2':[5.6,0.076],
- 'hc2>hc1':[5.6,0.076],
- 'hc2>hc3':[5.6,0.117],
- 'hc3>hc2':[5.6,0.076],
- 'hc3>hc4':[3.5428,0.117],
- 'hc4>hc3':[3.5428,0.117],
- 'hc4>hc5':[4.4955,0.117],
- 'hc5>hc4':[4.4955,0.117],
- 'hc5>hc6':[2.0192,0.063],
- 'hc6>hc5':[2.0192,0.148],
- 'hc6>hc7':[5.6,0.063],
- 'hc7>hc6':[5.6,0.063],
+ 'ln12>ln13':[5.6,0.1225],
+ 'ln13>ln12':[5.6,0.1225],
+ 'ln13>ln14':[5.3612,0.1225],
+ 'ln14>ln13':[5.3612,0.1225],
+ 'ln14>ln15':[5.3576,0.12239,-0.00012,0.00015],
+ 'ln15>ln14':[5.3576,0.1225],
+ 'ln15>ln16':[5.6,0.1195,0.0,0.00051],
+ 'ln16>ln15':[5.6,0.12131,-0.00016,0.00043],
+ 'ln16>ln17':[5.6,0.11524,0.0,0.00051],
+ 'ln17>ln16':[5.6,0.11663,0.0,0.00051],
+ 'ln17>ln18':[5.6,0.11119,-0.0001,0.00049],
+ 'ln18>ln17':[5.6,0.11251,-1e-05,0.00041],
+ 'ln18>ln19':[5.6,0.10638,-0.00035,0.00092],
+ 'ln19>ln18':[5.6,0.10581,-0.0004,0.00036],
+ 'ln19>ln20':[5.6,0.13388,0.00054,-0.00354],
+ 'ln20>ln19':[5.6,0.12198,-0.00249,-0.00421],
+ 'ln20>ln21':[5.6,0.16031,0.00268,-0.00459],
+ 'ln21>ln20':[5.6,0.15347,0.00054,-0.00354],
+ 'ln21>ln22':[5.6,0.1777],
+ 'ln22>ln21':[5.6,0.1777,0.00016,-0.00148],
+ 'ln22>ln23':[5.6,0.1753],
+ 'ln23>ln22':[5.6,0.1753],
+ 'ln23>ln24':[5.6,0.15],
+ 'ln24>ln23':[5.6,0.15],
+ 'ln24>n6':[5.905,0.13781,-0.00078,-0.00188],
+ 'n6>ln24':[5.055,0.1376,-0.00078,-0.00188],
+ 'yong>yf0':[5.6,0.063],
+ 'yf0>yong':[5.6,0.05426,0.0,0.00472],
+ 'yf0>hc0':[5.6,0.063],
+ 'hc0>yf0':[5.6,0.063],
+ 'hc0>hc1':[5.6,0.06357,0.00017,-0.0],
+ 'hc1>hc0':[5.6,0.06317,0.00017,-0.0],
+ 'hc1>hc2':[5.6,0.063],
+ 'hc2>hc1':[5.6,0.063],
+ 'hc2>hc3':[5.6,0.063],
+ 'hc3>hc2':[5.6,0.063],
+ 'hc3>hc4':[4.275,0.063],
+ 'hc4>hc3':[4.275,0.063],
+ 'hc4>hc5':[3.255,0.067,-0.00156,0.00049],
+ 'hc5>hc4':[3.255,0.067,0.0024,0.00032],
+ 'hc5>hc6':[5.255,0.067,-0.00139,0.00011],
+ 'hc6>hc5':[5.255,0.063],
+ 'hc6>hc7':[5.6,0.063,-0.0008,0.0],
+ 'hc7>hc6':[5.6,0.063,0.00051,-0.0],
  'hc7>hc8':[5.6,0.063],
- 'hc8>hc7':[5.6,0.063],
- 'hc8>hc9':[5.095,0.11],
- 'hc9>hc8':[5.095,0.063],
- 'hc9>hc10':[2.6621,0.11],
- 'hc10>hc9':[2.6621,0.122],
- 'hc10>hc11':[3.345,0.122],
- 'hc11>hc10':[3.345,0.122],
- 'hc11>hc12':[5.6,0.117],
- 'hc12>hc11':[5.6,0.117],
- 'hc12>hc13':[5.6,0.117],
- 'hc13>hc12':[5.6,0.117],
- 'hc13>hc14':[3.0193,0.117],
- 'hc14>hc13':[3.0193,0.117],
- 'hc14>hc15':[5.6,0.115],
- 'hc15>hc14':[5.6,0.115],
- 'hc15>hc16':[5.6,0.115],
- 'hc16>hc15':[5.6,0.115],
- 'hc16>hc17':[5.6,0.025],
- 'hc17>hc16':[5.6,0.025],
- 'hc17>hc18':[5.6,0.066],
- 'hc18>hc17':[5.6,0.066],
- 'hc18>hc19':[5.6,0.025],
- 'hc19>hc18':[5.6,0.025],
- 'hc19>hc20':[5.6,0.025],
- 'hc20>hc19':[5.6,0.025],
- 'hc20>hc21':[5.6,0.169],
- 'hc21>hc20':[5.6,0.163],
- 'hc21>hc22':[5.0754,0.114],
- 'hc22>hc21':[5.0754,0.11475],
- 'hc22>hc23':[5.6,0.1235],
- 'hc23>hc22':[5.6,0.1235],
- 'hc23>hc24':[5.6,0.1235],
- 'hc24>hc23':[5.6,0.1235],
- 'hc24>hc25':[5.6,0.1235],
- 'hc25>hc24':[5.6,0.1235],
- 'hc25>hc26':[5.6,0.058],
- 'hc26>hc25':[5.6,0.058],
- 'hc26>hc27':[5.6,0.1235],
- 'hc27>hc26':[5.6,0.1235],
- 'hc27>hc28':[3.895,0.15614],
- 'hc28>hc27':[3.895,0.129],
- 'hc28>hc29':[5.6,0.069],
- 'hc29>hc28':[5.6,0.069],
+ 'hc8>hc7':[5.6,0.063,-0.00051,0.0],
+ 'hc8>hc9':[5.6,0.067,-0.0008,0.0],
+ 'hc9>hc8':[5.6,0.063],
+ 'hc9>hc10':[5.6,0.063],
+ 'hc10>hc9':[5.6,0.063,0.0008,0.0],
+ 'hc10>hc11':[5.6,0.07377,0.0,0.01496],
+ 'hc11>hc10':[5.6,0.063],
+ 'hc11>hc12':[5.2555,0.07483,-0.01802,6e-05],
+ 'hc12>hc11':[5.2555,0.08187,-0.013,2e-05],
+ 'hc12>hc13':[3.9501,0.069,0.00863,0.0],
+ 'hc13>hc12':[3.9501,0.063,-0.01364,4e-05],
+ 'hc13>hc14':[4.4251,0.06991,0.01268,-3e-05],
+ 'hc14>hc13':[4.33009,0.069,-0.01104,0.0],
+ 'hc14>hc15':[5.6,0.117],
+ 'hc15>hc14':[5.6,0.08533,0.00236,0.02608],
+ 'hc15>hc16':[5.6,0.117],
+ 'hc16>hc15':[5.6,0.117],
+ 'hc16>hc17':[5.6,0.117],
+ 'hc17>hc16':[5.6,0.117],
+ 'hc17>hc18':[5.6,0.117],
+ 'hc18>hc17':[5.6,0.117],
+ 'hc18>hc19':[5.6,0.117],
+ 'hc19>hc18':[5.6,0.117],
+ 'hc19>hc20':[5.6,0.117],
+ 'hc20>hc19':[5.6,0.117],
+ 'hc20>hc21':[5.6,0.117],
+ 'hc21>hc20':[5.6,0.117],
+ 'hc21>hc22':[5.6,0.076,0.00197,-0.0],
+ 'hc22>hc21':[5.6,0.117],
+ 'hc22>hc23':[3.15878,0.10523,0.02959,-0.02236,1.766193,2.61886],
+ 'hc23>hc22':[3.85174,0.076,2e-05,-0.0,-0.485501,-3.821019],
+ 'hc23>hc24':[4.06238,0.063,0.0,0.0,1.93,3.574641],
+ 'hc24>hc23':[3.74538,0.076,0.0,0.0,-2.360215,-2.90813],
+ 'hc24>hc25':[3.775,0.069,0.0,-0.01391],
+ 'hc25>hc24':[3.775,0.08908,0.0272,-0.0387],
+ 'hc25>hc26':[4.02,0.063,0.0,0.00786],
+ 'hc26>hc25':[4.02,0.063,-0.0,-0.01032],
+ 'hc26>hc27':[4.42235,0.10545,0.02806,0.01978,-0.641317,4.375606],
+ 'hc27>hc26':[4.49999,0.063,0.0,0.01062,0.01,-4.499982],
+ 'hc27>hc28':[4.49365,0.11135,0.00717,0.01276,-1.856427,4.092258],
+ 'hc28>hc27':[4.45859,0.063,0.0,0.01127,0.338,-4.445762],
+ 'hc28>hc29':[3.7468,0.11384,0.00144,0.01308],
+ 'hc29>hc28':[3.7468,0.10432,0.0272,0.0209],
  'hc29>hc30':[5.6,0.117],
- 'hc30>hc29':[5.6,0.076],
+ 'hc30>hc29':[5.6,0.117],
  'hc30>hc31':[5.6,0.117],
  'hc31>hc30':[5.6,0.117],
  'hc31>hc32':[5.6,0.117],
@@ -633,48 +655,48 @@ const landings={
  'hc33>hc32':[5.6,0.117],
  'hc33>hc34':[5.6,0.117],
  'hc34>hc33':[5.6,0.117],
- 'hc34>hc35':[5.6,0.117],
+ 'hc34>hc35':[5.225,0.117],
  'hc35>hc34':[5.6,0.117],
  'hc35>hc36':[5.6,0.117],
  'hc36>hc35':[5.6,0.117],
- 'hc36>hc37':[5.6,0.2685],
- 'hc37>hc36':[5.6,0.16871],
- 'hc37>hc38':[5.6,0.2685],
- 'hc38>hc37':[5.6,0.2685],
- 'hc38>hc39':[5.6,0.2685],
- 'hc39>hc38':[5.6,0.2685],
- 'hc39>hc40':[5.6,0.117],
- 'hc40>hc39':[5.6,0.18298],
- 'hc40>hc41':[2.6903,0.117],
- 'hc41>hc40':[2.6903,0.117],
- 'hc41>wc0':[5.6,0.063],
- 'wc0>hc41':[5.6,0.063],
+ 'hc36>hc37':[5.31,0.12],
+ 'hc37>hc36':[5.395,0.12],
+ 'hc37>hc38':[5.6,0.272],
+ 'hc38>hc37':[5.6,0.272,-0.00443,-0.00089],
+ 'hc38>hc39':[5.31,0.272],
+ 'hc39>hc38':[5.6,0.272,0.0,-0.00171],
+ 'hc39>hc40':[5.6,0.21645,9e-05,-0.0485],
+ 'hc40>hc39':[5.6,0.272,-0.00354,0.00147],
+ 'hc40>hc41':[2.895,0.08785,-0.00235,-0.02435],
+ 'hc41>hc40':[2.895,0.117],
+ 'hc41>wc0':[5.6,0.063,0.00015,0.00073],
+ 'wc0>hc41':[5.6,0.0638,9e-05,0.00046],
  'wc0>wc1':[5.6,0.031],
- 'wc1>wc0':[5.6,0.0245],
+ 'wc1>wc0':[5.6,0.04132,-0.00228,-0.01753],
  'wc1>wc2':[5.495,0.031],
  'wc2>wc1':[5.495,0.031],
  'wc2>libsq':[5.076,0.031],
  'libsq>wc2':[5.076,0.031],
- 'hc41>ls0':[5.6,0.117],
- 'ls0>hc41':[5.6,0.117],
+ 'hc41>ls0':[5.14,0.117],
+ 'ls0>hc41':[5.48,0.117],
  'ls0>ls1':[5.6,0.117],
  'ls1>ls0':[5.6,0.117],
  'ls1>ls2':[5.6,0.117],
  'ls2>ls1':[5.6,0.117],
- 'ls2>ls3':[2.5218,0.117],
- 'ls3>ls2':[2.5218,0.117],
+ 'ls2>ls3':[4.44296,0.117,0.0,0.0,4.086046,-1.744738],
+ 'ls3>ls2':[4.49987,0.117,0.0,0.0,-4.320835,1.256669],
  'ls3>ls4':[5.6,0.117],
  'ls4>ls3':[5.6,0.117],
  'ls4>ls5':[5.6,0.117],
  'ls5>ls4':[5.6,0.117],
  'ls5>ls6':[5.6,0.063],
- 'ls6>ls5':[5.6,0.082],
+ 'ls6>ls5':[4.035,0.063],
  'ls6>ls7':[5.6,0.063],
  'ls7>ls6':[5.6,0.063],
  'ls7>ls8':[5.6,0.063],
  'ls8>ls7':[5.6,0.063],
  'ls8>ls9':[5.6,0.063],
- 'ls9>ls8':[5.6,0.063],
+ 'ls9>ls8':[5.6,0.063,0.00032,0.00166],
  'ls9>ls10':[5.6,0.063],
  'ls10>ls9':[5.6,0.063],
  'ls10>ls11':[5.6,0.063],
@@ -691,43 +713,30 @@ const landings={
  'ls16>ls15':[5.6,0.063],
  'ls16>ls17':[5.6,0.063],
  'ls17>ls16':[5.6,0.063],
- 'ls17>ls18':[5.6,0.08136],
- 'ls18>ls17':[5.6,0.0869],
- 'ls18>ls19':[5.6,0.15531],
- 'ls19>ls18':[5.6,0.13799],
- 'ls19>ls20':[5.6,0.081],
- 'ls20>ls19':[5.6,0.081],
- 'ls20>ls21':[5.0764,0.081],
- 'ls21>ls20':[5.0764,0.081],
- 'ls21>s6':[5.6,0.081],
- 's6>ls21':[5.6,0.081],
-
- 'e6>a30':[5.28,0.089], 'a30>e6':[5.28,0.07884], 'a30>a31':[5.491,0.093],
- 'a31>a30':[5.491,0.089], 'a31>a32':[5.6,0.089], 'a32>a31':[5.6,0.093],
- 'e6>a40':[5.6,0.07884], 'a40>e6':[5.6,0.07884], 'a40>a41':[5.6,0.07884],
- 'a41>a40':[5.6,0.07884], 'a41>a42':[5.6,0.093], 'a42>a41':[5.6,0.089],
- 'a42>a43':[5.6,0.089], 'a43>a42':[5.6,0.093],
- 'b1>b0':[6.3,.045], 'fork>b0':[5.6,.045], 'b0>fork':[6.3,.132], 'b7>b8':[5.625,.096],
- 'b8>e0':[4.6,.098], 'e0>b8':[5.8,.098], 'e0>e1':[5.575,.133473], 'e1>e0':[3.725,.142286],
- 'e1>e2':[5.875,.069], 'e2>e1':[5.875,.069], 'e3>e2':[5.225,.0845],
- 'e3>e4':[5.575,.073748], 'e4>e5':[5.6,.0812], 'e5>e6':[5.575,.078839],
- 'e5>e4':[5.6,.0737], 'e6>e5':[5.6,.0812], 'e6>e7':[5.075,.078839],
- 'b3>i1':[3.55,-.291506], 'i1>b3':[4,.045], 'i1>i2':[3.43,-.305],
- 'i2>i1':[3.43,-.2828], 'b3>i3':[4.9,-.282974], 'i3>b3':[4.6,.045]
+ 'ls17>ls18':[5.6,0.07787,0.00876,0.00873],
+ 'ls18>ls17':[5.6,0.08388,0.00876,0.00873],
+ 'ls18>ls19':[5.6,0.15539,0.00161,0.00231],
+ 'ls19>ls18':[5.6,0.13765,0.00262,0.00364],
+ 'ls19>ls20':[5.6,0.117],
+ 'ls20>ls19':[5.6,0.14181,-0.00746,0.00532],
+ 'ls20>ls21':[5.0764,0.117],
+ 'ls21>ls20':[5.0764,0.117],
+ 'ls21>s6':[5.225,0.13073,0.00303,0.00079],
+ 's6>ls21':[5.6,0.12015,0.00329,0.00033],
 };
 const rim=Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24),Math.sin(i*Math.PI/24)]);
 const chevron=[[-.72,-.22],[0,.64],[.72,-.22],[.53,-.51],[0,.1],[-.53,-.51]];
+// Measured positions are relative to the source station, in metres. At short
+// bends the offset can follow the path a little beyond the next panorama.
 function groundMark(from,to){
- const len=dist(from,to),dx=(to.x-from.x)/len,dy=(to.y-from.y)/len;
- const level=from.id[0]==='b' ? .045 : from.id[0]==='e' ? (+from.id[1] < 5 ? .0737 : .0788) : .132;
- const [d,z]=landings[from.id+'>'+to.id]||[Math.min(5.6,len-.55),level];
- const center=[dx*d,dy*d,z-from.z],radius=Math.max(.275,d*.075);
- // Construct the whole disk and its arrow on the ground once. Both keep
- // the same position and heading even near a viewport edge or behind UI.
+ const [d,z,sx=0,sy=0,ox,oy]=landings[from.id+'>'+to.id];
+ const len=dist(from,to),x=ox??(to.x-from.x)*d/len,y=oy??(to.y-from.y)*d/len;
+ const dx=x/d,dy=y/d,center=[x,y,z-from.z],radius=Math.max(.275,d*.075);
  function vertex([side,ahead]){
-  return [center[0]+radius*(dy*side+dx*ahead),center[1]+radius*(dy*ahead-dx*side),center[2]];
+  const ex=radius*(dy*side+dx*ahead),ey=radius*(dy*ahead-dx*side);
+  return [x+ex,y+ey,center[2]+ex*sx+ey*sy];
  }
- return {center,heading:[dx,dy,radius],rim:rim.map(vertex),arrow:chevron.map(vertex)};
+ return {center,heading:[dx,dy,radius],normal:[-sx,-sy,1],rim:rim.map(vertex),arrow:chevron.map(vertex)};
 }
 const dot3=(p,v)=>p[0]*v[0]+p[1]*v[1]+p[2]*v[2];
 function projectMark(b,axes,fl,w,h,panels){
@@ -755,10 +764,8 @@ function projectMark(b,axes,fl,w,h,panels){
 // Keep the primary direction and the two useful exits distinct. Rebuild
 // shortcuts only when a different road becomes the way ahead.
 const otherRoads={
- b3:[['回桥头','b2'],['明文苑','b4']],e6:[['崇文桥','e5'],['喷泉','e7']],
- g15:[['往南门','g14'],['庸夫楼','g16']],g19:[['往南门','g18'],['庸夫楼','g20']],
- g20:[['往南门','g19'],['庸夫楼','g21']],g24:[['往南门','g23'],['庸夫楼','g25']],
- yf0:[['往南门','yong']],hc41:[['庸夫楼','hc40']],libcross:[['西广场','lwest2']]
+ b3:[['回桥头','b2'],['明文苑','b4']],
+ hc41:[['庸夫楼','hc40']],libcross:[['西广场','lwest2']]
 };
 function shortcuts(first){
  const box=$('#islands'),key=here.id,options=sidePaths[key];
@@ -801,11 +808,12 @@ function makeSteps(){
 // Never move the mark itself or reframe an exact shared bearing, pan or zoom.
 function frameArrival(view){
  if((view&&!view.auto)||hands.size||large||magnify>1.3)return;
- const next=ranked()[0],offset=wrap(next.angle-yaw);
- if(Math.abs(offset)>26)return; // a deliberate side view of a building or lake
+ const next=ranked()[0];
+ if(Math.abs(wrap(next.angle-yaw))>45)return; // a deliberate side view of a building or lake
  const target=$('#steps [data-node="'+next.id+'"]');
  if(!target)return;
  const mark=target.ground,w=innerWidth,h=innerHeight;
+ const offset=wrap(Math.atan2(mark.center[0],mark.center[1])/rad-yaw);
  const blockers=all('#mapbox,.right>*,#dock,.head>*,#credit').map(el=>el.getBoundingClientRect());
  const span=focusLength(),start=yaw,tilt=pitch;
  const fits=(direction,elevation)=>{
@@ -823,10 +831,10 @@ function frameArrival(view){
  if(fits(start,tilt))return;
  const tries=[];
  const turns=[0,offset*.25,offset*.5,offset*.75,offset];
- if(w<=365)turns.push(offset-3,offset-6);
+ if(w<=440||h<420)turns.push(offset-3,offset+3,offset-6,offset+6,offset-9,offset+9);
  for(const turn of turns){
-  if(Math.abs(turn)>14)continue;
-  for(const down of [0,2,4,6,9,12,14,16,18]){
+  if(Math.abs(turn)>27)continue;
+  for(const down of [0,1,2,3,4,5,6,7,8,9,10,12,14,16,18,21]){
    if(!turn&&!down||tilt-down< -16)continue;
    tries.push({turn,down,score:Math.hypot(turn,down*1.25)+(Math.abs(offset-turn)>Math.abs(offset)?3:0)});
   }
@@ -869,7 +877,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=4.9.5';
+const planUrl='assets/views/map.webp?v=508';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
@@ -912,8 +920,8 @@ function overview(open){
 routeButton.onclick=()=>{overview(!whole);drawMap()};
 function fullRoute(c,w,h){
  const wide=w>h*1.25,side=Math.max(1,Math.min(w,wide?h-10:h-102)),left=(w-side)/2,top=(h-side)/2;
- const scale=side/640,X=x=>left+(x+110)*scale,Y=y=>top+(564-y)*scale;
- mp={X,Y,scale,cx:210,cy:244,minimum:1};
+ const scale=side/704,X=x=>left+(x+174)*scale,Y=y=>top+(628-y)*scale;
+ mp={X,Y,scale,cx:178,cy:276,minimum:1};
  c.setTransform(map.width/w,0,0,map.height/h,0,0);c.clearRect(0,0,w,h);
  c.fillStyle='#e6f0ea';c.fillRect(0,0,w,h);
  c.save();
@@ -965,14 +973,14 @@ function drawMap(){
  const c=map.getContext('2d'),w=map.clientWidth,h=map.clientHeight;
  if(large&&whole)return fullRoute(c,w,h);
  const x0=large?mapCenter[0]:here.x,y0=large?mapCenter[1]:here.y;
- const base=Math.max(w/226,h/242),minimum=Math.max(w,h)/640/base;
+ const base=Math.max(w/226,h/242),minimum=Math.max(w,h)/704/base;
  if(large)mapZoom=clamp(mapZoom,minimum,4);
  const scale=large?base*mapZoom:Math.max(w/172,h/132);
- const cx=clamp(x0,-110+.5*w/scale,530-.5*w/scale),cy=clamp(y0,-76+.5*h/scale,564-.5*h/scale);
+ const cx=clamp(x0,-174+.5*w/scale,530-.5*w/scale),cy=clamp(y0,-76+.5*h/scale,628-.5*h/scale);
  const X=x=>w/2+(x-cx)*scale,Y=y=>h/2-(y-cy)*scale;
  mp={X,Y,scale,cx,cy,minimum};
  c.setTransform(map.width/w,0,0,map.height/h,0,0);c.clearRect(0,0,w,h);
- if(plan.naturalWidth)c.drawImage(plan,X(-110),Y(564),640*scale,640*scale);
+ if(plan.naturalWidth)c.drawImage(plan,X(-174),Y(628),704*scale,704*scale);
  c.lineCap='round';c.lineJoin='round';
  function dot(id,r,fill,stroke,lw){
   let {x,y}=nodes[id];c.beginPath();c.arc(X(x),Y(y),r,0,2*Math.PI);c.fillStyle=fill;c.fill();
@@ -1081,10 +1089,10 @@ function distancesFrom(start){
 function results(){
  const metres=distancesFrom(here.id);
  const term=$('#search').value.trim().toLowerCase(),r=$('#results');r.replaceChildren();
- const titles={gate:'南门',g19:'明德楼 · 主教西门',yong:'庸夫楼南广场',lw0:'图书馆西门',lw3:'图书馆门廊',hc38:'桥上看明镜湖',ls10:'图书馆南侧',ms2:'明德楼南廊',mn2:'明德楼北廊',hc16:'庸夫楼东侧',b1:'崇文桥西 · 看图书馆',fork:'图书馆东平台',s4:'明镜湖南岸',n4:'明镜湖北岸',b3:'崇文桥 · 小岛入口',i2:'小岛 · 湖边长椅',i3:'小岛 · 柳树下',e0:'东岸台阶',e2:'明文苑西口',e8:'明文苑 · 中庭喷泉',a31:'明文苑 · 校史馆',a42:'明文苑 · 摄影棚'};
+ const titles={gate:'南门',g19:'明德楼 · 主教西门',yong:'庸夫楼南广场',libsq:'图书馆西广场',lw0:'图书馆正面',ln1:'天马讲堂外',hc38:'桥上看明镜湖',ls10:'图书馆南侧',hc16:'操场西侧',e6:'明文苑 · 校史馆与摄影棚外',b1:'崇文桥西 · 看图书馆',fork:'图书馆东平台',s4:'明镜湖南岸',n4:'明镜湖北岸',b3:'崇文桥 · 小岛入口',i2:'小岛 · 湖边长椅',i3:'小岛 · 柳树下',e0:'东岸台阶',e2:'明文苑西口',e8:'明文苑 · 中庭喷泉'};
  let arr=net.landmarks.slice();
  if(term){
-  const aliases={e8:'水池 喷水池',gate:'起点 首页 正门 大门 南校门 东大门',g19:'主教 主教学楼 明德楼 明德西门',ms2:'主教',mn2:'主教',md2:'明德楼 主教',yong:'拥富楼 庸富楼 信息楼 庸夫',yf1:'拥富楼 庸富楼 信息楼',lw0:'图书馆门口 图书馆正门 图书馆西门 图书馆大门 西门 图书馆台阶',lw3:'图书馆入口',i2:'椅子 湖心岛',i3:'柳荫 湖心岛',fork:'图书馆东面 崇文桥西',a31:'A3 明文苑 南连廊 孝石馆 校史',a42:'A4 明文苑 北连廊 纪录片学院 蓝教室 影棚'};
+  const aliases={e8:'水池 喷水池',gate:'起点 首页 正门 大门 南校门 东大门',g19:'主教 主教学楼 明德楼 明德西门',g15:'主教南侧 主教南门',g24:'主教北侧 主教北门',yong:'拥富楼 雍福楼 庸富楼 信息楼 庸夫',libsq:'图书馆门口 图书馆正门 图书馆西门 图书馆大门 西门 广场',ln1:'讲堂 天马礼堂',hc16:'田径场 体育场 操场西侧',lw1:'图书馆入口',i2:'椅子 湖心岛',i3:'柳荫 湖心岛',fork:'图书馆东面 崇文桥西',e6:'A3 A4 南连廊 北连廊 明文苑 孝石馆 校史 纪录片学院 蓝教室 影棚 摄影棚'};
   arr=[...new Set([...arr,...Object.keys(nodes)])].filter(k=>(nodes[k].name+' '+(titles[k]||'')+' '+(aliases[k]||'')+' '+k).toLowerCase().includes(term));
  }
  for(const k of arr){

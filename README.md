@@ -1,7 +1,7 @@
 <h1 align="center">漫游上政</h1>
 
 <p align="center">
-  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#lw0">去图书馆</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
+  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#libsq">去图书馆</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
 </p>
 
 [![从崇文桥望向图书馆的插画，点图站到桥上](assets/guide/lake.webp)](https://jimmery11235.github.io/shupl-walk/#b8,-89,3,1.4)
@@ -13,11 +13,9 @@
 
 ## 下课了，走哪条路？
 
-从[南门](https://jimmery11235.github.io/shupl-walk/)进来，沿着梧桐道一直走就到[庸夫楼](https://jimmery11235.github.io/shupl-walk/#yong)。半路向右拐，可以去[主教的西平台](https://jimmery11235.github.io/shupl-walk/#md2)看看。
+从[南门](https://jimmery11235.github.io/shupl-walk/)进来，走到梧桐道中段，往右看就是[明德楼](https://jimmery11235.github.io/shupl-walk/#g19)。再往前走，到[庸夫楼](https://jimmery11235.github.io/shupl-walk/#yong)前右拐，沿着操场西侧的直路过桥，就到[图书馆西广场](https://jimmery11235.github.io/shupl-walk/#libsq)了。
 
-到庸夫楼别急着掉头。点「东阶」，沿着楼边的小路走，绕过玻璃楼梯间可以去[北平台](https://jimmery11235.github.io/shupl-walk/#hc20)。
-
-想去[图书馆西门](https://jimmery11235.github.io/shupl-walk/#lw0)，可以打开路线图，点「看全线」再选图书馆。沿广场往北走，左手边就是[天马讲堂](https://jimmery11235.github.io/shupl-walk/#ln2)。想看明镜湖，直接跳到[崇文桥头](https://jimmery11235.github.io/shupl-walk/#fork)，过了桥就是[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)。
+面对图书馆，左边是[天马讲堂](https://jimmery11235.github.io/shupl-walk/#ln1)，右边有一排竹子。想去[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)，从哪边绕都行。两条路在[崇文桥头](https://jimmery11235.github.io/shupl-walk/#fork)会合，过桥就到了。
 
 [![手机操作示例，左边是南门街景，右边是路线图。点图从南门开始。](assets/guide/walk.webp)](https://jimmery11235.github.io/shupl-walk/)
 
@@ -32,53 +30,27 @@
 <details>
 <summary><strong>English · Take a walk around SHUPL</strong></summary>
 
-[Start at the South Gate](https://jimmery11235.github.io/shupl-walk/) · [Meet at the library](https://jimmery11235.github.io/shupl-walk/#lw0) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24)
+[Start at the South Gate](https://jimmery11235.github.io/shupl-walk/) · [Meet at the library](https://jimmery11235.github.io/shupl-walk/#libsq) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24)
 
 “I’m at the library.” “Which side? I can’t see you.”
 
 I turned some of my favourite walks around the Qingpu campus of Shanghai University of Political Science and Law into a panoramic tour. Found a good meeting spot? Tap **Share** in the top right. The link opens at the same spot, facing the same way.
 
-Walk straight from the South Gate to [Yongfu Building](https://jimmery11235.github.io/shupl-walk/#yong), or turn right along the way for [the west terrace of Mingde Building](https://jimmery11235.github.io/shupl-walk/#md2). At Yongfu, choose 东阶 and pass the glass stairwell to reach the [north terrace](https://jimmery11235.github.io/shupl-walk/#hc20). Use the map to go to the library. Walk north across the plaza to [Tianma Lecture Hall](https://jimmery11235.github.io/shupl-walk/#ln2). For a lake view, jump to [Chongwen Bridge](https://jimmery11235.github.io/shupl-walk/#fork). Cross the bridge to reach [Mingwen Courtyard](https://jimmery11235.github.io/shupl-walk/#e2).
+From the South Gate, look right halfway down the avenue for [Mingde Building](https://jimmery11235.github.io/shupl-walk/#g19). Turn right in front of [Yongfu Building](https://jimmery11235.github.io/shupl-walk/#yong), follow the road along the west side of the athletics track and cross the bridge to [the library plaza](https://jimmery11235.github.io/shupl-walk/#libsq).
+
+Facing the library, go left past [Tianma Lecture Hall](https://jimmery11235.github.io/shupl-walk/#ln1) or right along the [southern shore](https://jimmery11235.github.io/shupl-walk/#ls10). The paths meet at [Chongwen Bridge](https://jimmery11235.github.io/shupl-walk/#fork). Cross it for [Mingwen Courtyard](https://jimmery11235.github.io/shupl-walk/#e2).
 
 Drag to look around. Tap a white arrow to walk, or choose a direction at a junction. Tap **快走** to slow down. To jump to a different spot, search at the top left or choose **路线图 → 看全线**. On a computer, use the arrow keys to move and turn, and **M** for the map.
 
 </details>
 
-## 这次更新了什么？
+## 最近更新
 
-**V4.9.5　庸夫楼东侧的小路**
+**V5.0.0　图书馆南北两条路都通了**
 
-- 站在[庸夫楼弧形外阶](https://jimmery11235.github.io/shupl-walk/#yf0)，点「东阶」，穿过树荫下的石板路，绕到[北平台](https://jimmery11235.github.io/shupl-walk/#hc20)。
-- 更新了崇文桥头、小岛路口和长椅旁的全景。
+从[操场西侧](https://jimmery11235.github.io/shupl-walk/#hc16)过桥到图书馆，去时走天马讲堂那边，回来可以沿湖走。明德楼台阶前也宽敞了，树下的长凳和路灯都按照片重新排过。
 
-<details>
-<summary>以前的更新</summary>
-
-**V4.9.4　图书馆西门和天马讲堂**
-
-- 开放图书馆西广场到西门台阶的街景。广场上向北拐，经过天马讲堂能走到北院转角。
-- 修正了图书馆门廊的收边和桥头栏杆。
-
-**V4.9.3　南门、庸夫楼和主教**
-
-- 开放[南门](https://jimmery11235.github.io/shupl-walk/#gate)到[庸夫楼门廊](https://jimmery11235.github.io/shupl-walk/#yf1)的街景。沿梧桐道走，路上可以拐进明德楼南廊、西平台和北廊。
-- 调整主教转角的玻璃和挑檐，补齐庸夫楼入口的柱子、台阶和横梁。
-
-**V4.9.2　明文苑的墙角和窗户**
-
-- 走近看，砖墙转角也能看到长短错开的砖缝了。明文苑西口到前庭、两条连廊都换了新画面。
-- 按照片调整 A4 楼号。A3、A4 楼梯间的长窗和高窗分开了，墙角补了深色百叶和落水管。
-
-**V4.9.1　明文苑的两条连廊**
-
-- 从[明文苑前庭](https://jimmery11235.github.io/shupl-walk/#e6)可以拐进两侧的连廊，分别走到[校史馆门口](https://jimmery11235.github.io/shupl-walk/#a31)和[摄影棚门口](https://jimmery11235.github.io/shupl-walk/#a42)。
-- 直路上点一次能多走几步，遇到岔路会停。调整了地面箭头的绘制方式，减少转动视角时的拖影。
-- 修正了明文苑西口的砖墙转角、楼号和拱廊，补上两侧的门。
-
-**V4.9　明镜湖畔**  
-开放图书馆东平台、崇文桥到明文苑的街景。桥中间可以下到湖心小岛，图书馆一侧可以沿南北两岸走一段。
-
-</details>
+[在图书馆前选条路](https://jimmery11235.github.io/shupl-walk/#libsq)　·　[看每一版改了什么](https://github.com/jimmery11235/shupl-walk/releases)
 
 ## Contributors
 
