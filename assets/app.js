@@ -121,7 +121,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src=id+'.webp';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -275,7 +275,7 @@ function mapZoomAt(multiplier,dx,dy){
  mapCenter=[mp.cx+dx*(1-1/ratio)/mp.scale,mp.cy-dy*(1-1/ratio)/mp.scale];
  mapZoom*=ratio;drawMap()
 }
-plan.onload=()=>{if(here)drawMap()};plan.src='map.webp';
+plan.onload=()=>{if(here)drawMap()};plan.src='assets/views/map.webp';
 function drawMap(){
  if(!here)return;resize(map,Math.min(2.5,devicePixelRatio));
  const c=map.getContext('2d'),w=map.clientWidth,h=map.clientHeight;
