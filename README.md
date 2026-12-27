@@ -1,38 +1,61 @@
 <h1 align="center">漫游上政</h1>
 
 <p align="center">
-  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#e2,77,2,1.1">去明文苑</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
+  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#b3">上崇文桥</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
 </p>
 
-[![从崇文桥望向图书馆，点图上桥](assets/guide/lake.webp)](https://jimmery11235.github.io/shupl-walk/#b8,-89,3,1.4)
+[![从崇文桥望向图书馆的插画，点图站到桥上](assets/guide/lake.webp)](https://jimmery11235.github.io/shupl-walk/#b8,-89,3,1.4)
 
 > 「我到图书馆了。」  
 > 「你在哪边？我怎么没看见你？」
 
-我把上海政法学院青浦校区里常走的几段路做成了全景。下次约人见面，走到约好的地方，点右上角的**分享**。朋友打开链接，看到的就是你刚才站的位置，连朝向都一样。
+我把上海政法学院青浦校区里常走的几段路做成了全景。下次约人见面，试试走到约好的地方，点右上角的**分享**。朋友打开链接，看到的就是你刚才站的位置，连朝向都一样。
 
-## 下课了，去哪儿？
+## 下课了，走哪条路？
 
-站在[崇文桥](https://jimmery11235.github.io/shupl-walk/#b3)上，往西走是[图书馆东平台](https://jimmery11235.github.io/shupl-walk/#fork)，往东是[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)。想找个地方坐坐，走到桥中间，沿台阶下去就是[湖心小岛](https://jimmery11235.github.io/shupl-walk/#i2)。
+从[南门](https://jimmery11235.github.io/shupl-walk/)进来，沿着梧桐道一直走就到[庸夫楼](https://jimmery11235.github.io/shupl-walk/#yong)。半路向右拐，可以去[主教的西平台](https://jimmery11235.github.io/shupl-walk/#md2)看看。
 
-**拖动画面**看四周，点地上的**白箭头**往前走。想仔细看看，点右侧的**快走**切成慢走。想抄近路，点左上角搜地名，或者打开**路线图**，点**看全线**。
+想看湖？点「路线图」里的「看全线」，选[崇文桥](https://jimmery11235.github.io/shupl-walk/#b3)就能过去。过了桥，再往前就是[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)。
+
+[![手机操作示例，左边是南门街景，右边是路线图。点图从南门开始。](assets/guide/walk.webp)](https://jimmery11235.github.io/shupl-walk/)
+
+### 手机上怎么玩
+
+- **往前走**　手指拖动画面看四周，点地上的白箭头。到了岔路，点下方的地名选方向。
+- **慢慢逛**　默认是快走。想看看刚才路过的地方，点右侧「快走」切成「慢走」，再转身走回去。
+- **直接跳过去**　点左上角搜楼名，或者点「路线图」里的「看全线」，选一个地方落脚。
+
+电脑上用鼠标拖动，方向键前进、后退和转向，按 **M** 打开地图。
 
 <details>
-<summary>English · Explore SHUPL</summary>
+<summary><strong>English · Take a walk around SHUPL</strong></summary>
 
-Walk around the Qingpu campus of Shanghai University of Political Science and Law. Drag to look around and tap a white arrow to move. Tap **快走** to slow down, or use the map to jump to another spot. Share a link to show a friend exactly where you’re standing and which way you’re looking.
+[Start at the South Gate](https://jimmery11235.github.io/shupl-walk/) · [Meet on the bridge](https://jimmery11235.github.io/shupl-walk/#b3) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24)
+
+“I’m at the library.” “Which side? I can’t see you.”
+
+I turned some of my favourite walks around the Qingpu campus of Shanghai University of Political Science and Law into a panoramic tour. Found a good meeting spot? Tap **Share** in the top right. The link opens at the same spot, facing the same way.
+
+Walk straight from the South Gate to [Yongfu Building](https://jimmery11235.github.io/shupl-walk/#yong), or turn right along the way for [the west terrace of Mingde Building](https://jimmery11235.github.io/shupl-walk/#md2). To visit the lake, choose [Chongwen Bridge](https://jimmery11235.github.io/shupl-walk/#b3) on the map. Head east across the bridge to reach [Mingwen Courtyard](https://jimmery11235.github.io/shupl-walk/#e2).
+
+Drag to look around. Tap a white arrow to walk, or choose a direction at a junction. Tap **快走** to slow down. To jump to a different spot, search at the top left or choose **路线图 → 看全线**. On a computer, use the arrow keys to move and turn, and **M** for the map.
 
 </details>
 
 ## 这次更新了什么？
 
+**V4.9.3　南门、庸夫楼和主教**
+
+- 开放[南门](https://jimmery11235.github.io/shupl-walk/#gate)到[庸夫楼门廊](https://jimmery11235.github.io/shupl-walk/#yf1)的街景。沿梧桐道走，路上可以拐进明德楼南廊、西平台和北廊。
+- 调整主教转角的玻璃和挑檐，补齐庸夫楼入口的柱子、台阶和横梁。
+
+<details>
+<summary>以前的更新</summary>
+
 **V4.9.2　明文苑的墙角和窗户**
 
 - 走近看，砖墙转角也能看到长短错开的砖缝了。明文苑西口到前庭、两条连廊都换了新画面。
 - 按照片调整 A4 楼号。A3、A4 楼梯间的长窗和高窗分开了，墙角补了深色百叶和落水管。
-
-<details>
-<summary>以前的更新</summary>
 
 **V4.9.1　明文苑的两条连廊**
 

@@ -219,7 +219,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=4.9.2';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=4.9.3';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -869,7 +869,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=4.9.2';
+const planUrl='assets/views/map.webp?v=4.9.3';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
@@ -893,7 +893,7 @@ plan.onload=()=>{planFailed=false;if(here)drawMap()};loadPlan();
 // used as in the detailed map. Named stops are also native keyboard targets.
 const routeButton=$('#whole'),destinations=$('#destinations');
 let whole=false;
-const stops=[['fork','图书馆'],['b3','崇文桥'],['e6','明文苑']];
+const stops=[['fork','图书馆'],['b3','崇文桥'],['e6','明文苑'],['yong','庸夫楼'],['g19','明德楼'],['gate','南门']];
 for(const [id,name] of stops){
  const b=document.createElement('button');
  b.type='button';b.textContent=name;b.dataset.point=id;
@@ -929,7 +929,7 @@ function fullRoute(c,w,h){
   c.strokeStyle=color;c.lineWidth=width;c.stroke();
  }
  // A little white break between the line and the pin makes each stop legible.
- const mid=Y(nodes.b3.y),step=Math.min(63,Math.max(43,side*.168)),dw=(w-side)/4;
+ const mid=Y(nodes.g19.y),step=Math.min(63,Math.max(43,side*.168)),dw=(w-side)/4;
  const pins=[];
  for(const [i,btn] of Array.from(destinations.children).entries()){
   const id=btn.dataset.point,t=nodes[id],px=X(t.x),py=Y(t.y);

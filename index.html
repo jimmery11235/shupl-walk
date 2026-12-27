@@ -5,16 +5,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#153d39">
-<meta name="description" content="漫游上政。上崇文桥吹吹风，去明文苑串个门。拖动看四周，点白箭头往前走。">
+<meta name="description" content="从上政南门出发，穿过梧桐道，去主教、庸夫楼。打开网页就能走。">
 <title>云游 SHUPL · 校园漫步</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lake%22%20x1%3D%220%22%20x2%3D%220%22%20y1%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230d776d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23124643%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2254%22%20fill%3D%22url(%23lake)%22%2F%3E%3Cpath%20stroke%3D%22%23faf8de%22%20stroke-width%3D%2211%22%20fill%3D%22none%22%20d%3D%22M36%2095%20128%2052%20220%2095M54%20105v62M75%2096v69M181%2096v69M202%20105v62M97%20165v-42a31%2031%200%200%201%2062%200v42M34%20184h188M67%20205h122%22%2F%3E%3C%2Fsvg%3E">
 <script>
 if(!location.hash){
  const preload=document.createElement('link');
- preload.rel='preload';preload.as='image';preload.href='assets/views/b1.webp?v=4.9.2';preload.fetchPriority='high';document.head.append(preload);
+ preload.rel='preload';preload.as='image';preload.href='assets/views/gate.webp?v=4.9.3';preload.fetchPriority='high';document.head.append(preload);
 }
 </script>
-<link rel="stylesheet" href="assets/style.css?v=4.9.2">
+<link rel="stylesheet" href="assets/style.css?v=4.9.3">
 </head>
 <body>
 <main id="walk">
@@ -24,7 +24,7 @@ if(!location.hash){
  <div class="head">
   <button id="place" class="surface" aria-expanded="false" aria-controls="picker" title="搜索或切换地点">
    <svg viewBox="0 0 256 256" id="brand" aria-hidden="true"><defs><linearGradient id="lake" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#0d776d"/><stop offset="1" stop-color="#124643"/></linearGradient></defs><rect width="256" height="256" rx="54" fill="url(#lake)"/><path stroke="#faf8de" stroke-width="11" fill="none" d="M36 95 128 52 220 95M54 105v62M75 96v69M181 96v69M202 105v62M97 165v-42a31 31 0 0 1 62 0v42M34 184h188M67 205h122"/></svg>
-   <span class="placeText"><small>云游 SHUPL</small><strong id="name" aria-live="polite">崇文桥西</strong></span>
+   <span class="placeText"><small>云游 SHUPL</small><strong id="name" aria-live="polite">南门外</strong></span>
    <span data-icon="down"></span>
   </button>
   <div class="actions surface">
@@ -56,7 +56,7 @@ if(!location.hash){
   <div id="branches" hidden></div>
   <div id="islands" hidden aria-label="岔路"></div>
   <button id="back" data-icon="turn" title="转身"></button>
-  <button id="forward"><span data-icon="forward"></span><strong id="destination">往图书馆</strong></button>
+  <button id="forward"><span data-icon="forward"></span><strong id="destination">进校门</strong></button>
  </div>
  <div id="hint" role="status"></div>
  <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
@@ -64,12 +64,12 @@ if(!location.hash){
 <dialog id="about">
  <div class="modalhead"><span>云游 SHUPL</span><button data-icon="close" title="关闭"></button></div>
  <h1>想从哪儿走？</h1>
- <p>往西走是图书馆，往东走是明文苑。走到桥中间，可以拐去湖心小岛。</p>
+ <p>从南门进来，沿着梧桐道走到底就是庸夫楼。想看湖的话，点左上角，直接去崇文桥。</p>
  <div id="guide"><p><b>看四周</b>拖动画面，双指或滚轮缩放</p><p><b>往前走</b>点地上的白箭头或底部的地名</p><p><b>换步速</b>点右边的「快走」切成慢走，挨个看沿途的风景</p><p><b>换地方</b>点左上角搜地名，或打开路线图，点「看全线」选地方</p><p><b>用键盘</b>↑ ↓ 前进后退，← → 转向，M 开地图</p></div>
  <p class="notes">学生个人作品。全景由校园模型渲染，路线和距离以现场为准。<br>地图数据 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL 1.0</a>。网页代码采用 <a href="LICENSE.txt" target="_blank" rel="noopener">GPL-3.0-only</a>。全景与底图另行保留权利。<br>Model 3 由 <a href="https://sketchfab.com/3d-models/tesla-model-3-123c10f376ec4f18b93c73afc382808b" target="_blank" rel="noopener">David_Holiday</a> 制作，已调整比例、材质和车灯，采用 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。</p>
 </dialog>
 <dialog id="link"><div class="modalhead">分享当前视角<button data-icon="close" title="关闭"></button></div><input readonly aria-label="当前视角链接"></dialog>
 <noscript>请在浏览器里打开 JavaScript，再刷新页面。</noscript>
-<script src="assets/route.js?v=4.9.2"></script>
-<script src="assets/app.js?v=4.9.2"></script>
+<script src="assets/route.js?v=4.9.3"></script>
+<script src="assets/app.js?v=4.9.3"></script>
 </body></html>
