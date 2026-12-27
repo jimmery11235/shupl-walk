@@ -26,14 +26,19 @@ Walk around the Qingpu campus of Shanghai University of Political Science and La
 
 ## 这次更新了什么？
 
+**V4.9.2　明文苑的墙角和窗户**
+
+- 走近看，砖墙转角也能看到长短错开的砖缝了。明文苑西口到前庭、两条连廊都换了新画面。
+- 按照片调整 A4 楼号。A3、A4 楼梯间的长窗和高窗分开了，墙角补了深色百叶和落水管。
+
+<details>
+<summary>以前的更新</summary>
+
 **V4.9.1　明文苑的两条连廊**
 
 - 从[明文苑前庭](https://jimmery11235.github.io/shupl-walk/#e6)可以拐进两侧的连廊，分别走到[校史馆门口](https://jimmery11235.github.io/shupl-walk/#a31)和[摄影棚门口](https://jimmery11235.github.io/shupl-walk/#a42)。
 - 直路上点一次能多走几步，遇到岔路会停。调整了地面箭头的绘制方式，减少转动视角时的拖影。
 - 修正了明文苑西口的砖墙转角、楼号和拱廊，补上两侧的门。
-
-<details>
-<summary>以前的更新</summary>
 
 **V4.9　明镜湖畔**  
 开放图书馆东平台、崇文桥到明文苑的街景。桥中间可以下到湖心小岛，图书馆一侧可以沿南北两岸走一段。

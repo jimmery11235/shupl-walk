@@ -219,7 +219,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=4.9.1';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=4.9.2';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -372,7 +372,7 @@ for(const [key,title] of Object.entries({
 const sidePaths={
  b3:[['去长椅','i1'],['柳树下','i3']],e6:[['校史馆','a30'],['摄影棚','a40']],
  g15:[['南廊','ms0']],g19:[['主教西阶','md0']],g20:[['主教西阶','md6']],g24:[['北廊','mn0']],
- yf0:[['图书馆','hc0'],['门廊','yf1']],hc41:[['西门','wc0'],['沿湖','ls0']],
+ hc41:[['西门','wc0'],['沿湖','ls0']],
  libcross:[['西门','lw0'],['北院','ln0']]
 };
 
@@ -869,7 +869,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=4.9.1';
+const planUrl='assets/views/map.webp?v=4.9.2';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
