@@ -46,9 +46,9 @@ Drag to look around. Tap a white arrow to walk, or choose a direction at a junct
 
 ## 最近更新
 
-**V5.0.0　图书馆南北两条路都通了**
+**V5.0.1　宿舍楼后那道弯**
 
-从[操场西侧](https://jimmery11235.github.io/shupl-walk/#hc16)过桥到图书馆，去时走天马讲堂那边，回来可以沿湖走。明德楼台阶前也宽敞了，树下的长凳和路灯都按照片重新排过。
+现在打开路线图，能看到 21 号楼后的弯道、楼南的停车场和三片篮球场。[在操场旁抬头看看](https://jimmery11235.github.io/shupl-walk/#hc14,143,52,1.93)，梧桐叶有了细小的分叉。明德楼和图书馆的窗框也修过了。
 
 [在图书馆前选条路](https://jimmery11235.github.io/shupl-walk/#libsq)　·　[看每一版改了什么](https://github.com/jimmery11235/shupl-walk/releases)
 

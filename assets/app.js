@@ -225,7 +225,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=508';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=509';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -877,7 +877,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=508';
+const planUrl='assets/views/map.webp?v=509';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
@@ -920,8 +920,8 @@ function overview(open){
 routeButton.onclick=()=>{overview(!whole);drawMap()};
 function fullRoute(c,w,h){
  const wide=w>h*1.25,side=Math.max(1,Math.min(w,wide?h-10:h-102)),left=(w-side)/2,top=(h-side)/2;
- const scale=side/704,X=x=>left+(x+174)*scale,Y=y=>top+(628-y)*scale;
- mp={X,Y,scale,cx:178,cy:276,minimum:1};
+ const scale=side/744,X=x=>left+(x+214)*scale,Y=y=>top+(668-y)*scale;
+ mp={X,Y,scale,cx:158,cy:296,minimum:1};
  c.setTransform(map.width/w,0,0,map.height/h,0,0);c.clearRect(0,0,w,h);
  c.fillStyle='#e6f0ea';c.fillRect(0,0,w,h);
  c.save();
@@ -973,14 +973,14 @@ function drawMap(){
  const c=map.getContext('2d'),w=map.clientWidth,h=map.clientHeight;
  if(large&&whole)return fullRoute(c,w,h);
  const x0=large?mapCenter[0]:here.x,y0=large?mapCenter[1]:here.y;
- const base=Math.max(w/226,h/242),minimum=Math.max(w,h)/704/base;
+ const base=Math.max(w/226,h/242),minimum=Math.max(w,h)/744/base;
  if(large)mapZoom=clamp(mapZoom,minimum,4);
  const scale=large?base*mapZoom:Math.max(w/172,h/132);
- const cx=clamp(x0,-174+.5*w/scale,530-.5*w/scale),cy=clamp(y0,-76+.5*h/scale,628-.5*h/scale);
+ const cx=clamp(x0,-214+.5*w/scale,530-.5*w/scale),cy=clamp(y0,-76+.5*h/scale,668-.5*h/scale);
  const X=x=>w/2+(x-cx)*scale,Y=y=>h/2-(y-cy)*scale;
  mp={X,Y,scale,cx,cy,minimum};
  c.setTransform(map.width/w,0,0,map.height/h,0,0);c.clearRect(0,0,w,h);
- if(plan.naturalWidth)c.drawImage(plan,X(-174),Y(628),704*scale,704*scale);
+ if(plan.naturalWidth)c.drawImage(plan,X(-214),Y(668),744*scale,744*scale);
  c.lineCap='round';c.lineJoin='round';
  function dot(id,r,fill,stroke,lw){
   let {x,y}=nodes[id];c.beginPath();c.arc(X(x),Y(y),r,0,2*Math.PI);c.fillStyle=fill;c.fill();
@@ -991,7 +991,7 @@ function drawMap(){
   c.strokeStyle=color;c.lineWidth=width;c.stroke();
  }
  for(const t of points)if(large||net.landmarks.includes(t.id))dot(t.id,large?clamp(scale*1.33,2.9,4.8):2.6,'#fff','#087669',large?1.8:1.5);
- const drawn=[],labels=[[215,441,'图书馆'],[43,123,'明德楼'],[-12,247,'庸夫楼'],[-31,-5,'南门'],[-66,77,'求实楼'],[109,465,'天马讲堂'],[136,339,'教工活动中心'],[120,171,'操场'],[323,403,'明镜湖'],[319,454,'崇文桥'],[417,461,'明文苑'],[272,486,'北岸'],[264,393,'南岸']];
+ const drawn=[],labels=[[215,441,'图书馆'],[43,123,'明德楼'],[-12,247,'庸夫楼'],[-31,-5,'南门'],[-66,77,'求实楼'],[109,465,'天马讲堂'],[136,339,'教工活动中心'],[120,171,'操场'],[-93,599,'21 号楼'],[323,403,'明镜湖'],[319,454,'崇文桥'],[417,461,'明文苑'],[272,486,'北岸'],[264,393,'南岸']];
  c.textAlign='center';c.textBaseline='middle';c.font=(large?'600 14px':'600 11px')+' "PingFang SC","Microsoft YaHei",sans-serif';
  for(const [x,y,text] of labels){
    const lx=X(x),ly=Y(y),rx=c.measureText(text).width/2+6,ry=large?14:10;
