@@ -191,3 +191,28 @@ dialog p{margin:6px 0}
 @media(max-height:370px){
  #mapbox.large.whole{height:calc(100% - var(--top) - var(--bottom) - 58px)}
 }
+
+
+/* Full itinerary. The same close and return controls stay on the bottom row. */
+#destinations button{font-variant-numeric:tabular-nums}
+#mapbox.large.whole{bottom:var(--bottom);height:min(684px,100% - var(--top) - var(--bottom) - 69px,100vw + 127px)}
+#islands button{font-variant-numeric:tabular-nums}
+#walk.junction #forward strong{font-variant-numeric:tabular-nums}
+@media(max-width:412px){
+ .junction #dock button{gap:3px}
+ .junction #dock #islands button{padding-inline:9px;font-size:13px}
+ .junction #forward{padding-inline:8px}
+ .junction #forward strong{font-size:13px}
+}
+@media(max-width:352px){
+ .junction #dock #islands button{padding-inline:7px;font-size:12px}
+ .junction #dock #forward{padding-inline:7px}
+ .junction #dock #forward strong{font-size:12px}
+ #destinations button{padding:0 8px;min-width:62px}
+}
+@media(max-height:370px){
+ #mapbox.large.whole{height:calc(100% - var(--top) - var(--bottom) - 58px)}
+}
+@media(max-height:310px){
+ #mapbox.large.whole #destinations button{height:27px;font-size:12px}
+}

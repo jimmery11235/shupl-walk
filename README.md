@@ -1,7 +1,7 @@
 <h1 align="center">漫游上政</h1>
 
 <p align="center">
-  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#libsq">去图书馆</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
+  <a href="https://jimmery11235.github.io/shupl-walk/"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/?v=510#yard21">去河东</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#libsq">去图书馆</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24">在湖边坐坐</a>
 </p>
 
 [![从崇文桥望向图书馆的插画，点图站到桥上](assets/guide/lake.webp)](https://jimmery11235.github.io/shupl-walk/#b8,-89,3,1.4)
@@ -13,9 +13,13 @@
 
 ## 下课了，走哪条路？
 
+要回宿舍？从[图书馆前的路口](https://jimmery11235.github.io/shupl-walk/?v=510#wc1,-73,-6,1)过街，沿着[大草坪](https://jimmery11235.github.io/shupl-walk/?v=510#lawn)往北走。也可以直接到[21 号楼前的篮球场](https://jimmery11235.github.io/shupl-walk/?v=510#ball)看看。
+
 从[南门](https://jimmery11235.github.io/shupl-walk/)进来，走到梧桐道中段，往右看就是[明德楼](https://jimmery11235.github.io/shupl-walk/#g19)。再往前走，到[庸夫楼](https://jimmery11235.github.io/shupl-walk/#yong)前右拐，沿着操场西侧的直路过桥，就到[图书馆西广场](https://jimmery11235.github.io/shupl-walk/#libsq)了。
 
-面对图书馆，左边是[天马讲堂](https://jimmery11235.github.io/shupl-walk/#ln1)，右边有一排竹子。想去[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)，从哪边绕都行。两条路在[崇文桥头](https://jimmery11235.github.io/shupl-walk/#fork)会合，过桥就到了。
+在操场边上，抬头就能看到[明德楼 B 座的玻璃楼梯](https://jimmery11235.github.io/shupl-walk/?v=510#mingB)。沿着这条直路往北走，到十字路口右拐，是[教工活动中心](https://jimmery11235.github.io/shupl-walk/?v=510#faculty)和[教职餐厅](https://jimmery11235.github.io/shupl-walk/?v=510#fcEast)。
+
+面对图书馆，左边是[天马讲堂](https://jimmery11235.github.io/shupl-walk/#ln1)，右边有一排竹子。想去[明文苑](https://jimmery11235.github.io/shupl-walk/#e2)，从哪边绕都行。两条路在[崇文桥头](https://jimmery11235.github.io/shupl-walk/#fork)会合，过桥就到了。也可以在东岸往北拐，沿崇法东路走到[模拟法庭](https://jimmery11235.github.io/shupl-walk/?v=510#mock)。
 
 [![手机操作示例，左边是南门街景，右边是路线图。点图从南门开始。](assets/guide/walk.webp)](https://jimmery11235.github.io/shupl-walk/)
 
@@ -23,18 +27,22 @@
 
 - **往前走**　手指拖动画面看四周，点地上的白箭头。到了岔路，点下方的地名选方向。
 - **慢慢逛**　默认是快走。想看看刚才路过的地方，点右侧「快走」切成「慢走」，再转身走回去。
-- **直接跳过去**　点左上角搜楼名，或者点「路线图」里的「看全线」，选一个地方落脚。
+- **直接跳过去**　点左上角搜地名或楼号，比如「21」，或者点「路线图」里的「看全线」，选一个地方落脚。
 
 电脑上用鼠标拖动，方向键前进、后退和转向，按 **M** 打开地图。
 
 <details>
 <summary><strong>English · Take a walk around SHUPL</strong></summary>
 
-[Start at the South Gate](https://jimmery11235.github.io/shupl-walk/) · [Meet at the library](https://jimmery11235.github.io/shupl-walk/#libsq) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24)
+[Explore the residence halls](https://jimmery11235.github.io/shupl-walk/?v=510#yard21) · [Start at the South Gate](https://jimmery11235.github.io/shupl-walk/) · [Meet at the library](https://jimmery11235.github.io/shupl-walk/#libsq) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/#i2,148,-16,1.24)
 
 “I’m at the library.” “Which side? I can’t see you.”
 
 I turned some of my favourite walks around the Qingpu campus of Shanghai University of Political Science and Law into a panoramic tour. Found a good meeting spot? Tap **Share** in the top right. The link opens at the same spot, facing the same way.
+
+Cross the road in front of the library for the lawn and the residence halls. Type **21** to head straight to Hall 21.
+
+Look up at the glass staircase of [Mingde Building B](https://jimmery11235.github.io/shupl-walk/?v=510#mingB), stop by the [staff dining hall](https://jimmery11235.github.io/shupl-walk/?v=510#fcEast), or follow the east bank north to the [moot court](https://jimmery11235.github.io/shupl-walk/?v=510#mock).
 
 From the South Gate, look right halfway down the avenue for [Mingde Building](https://jimmery11235.github.io/shupl-walk/#g19). Turn right in front of [Yongfu Building](https://jimmery11235.github.io/shupl-walk/#yong), follow the road along the west side of the athletics track and cross the bridge to [the library plaza](https://jimmery11235.github.io/shupl-walk/#libsq).
 
@@ -46,11 +54,11 @@ Drag to look around. Tap a white arrow to walk, or choose a direction at a junct
 
 ## 最近更新
 
-**V5.0.1　宿舍楼后那道弯**
+**[V5.1.0　河东宿舍区、操场西侧和明法苑](https://github.com/jimmery11235/shupl-walk/releases/tag/v5.1.0)**
 
-现在打开路线图，能看到 21 号楼后的弯道、楼南的停车场和三片篮球场。[在操场旁抬头看看](https://jimmery11235.github.io/shupl-walk/#hc14,143,52,1.93)，梧桐叶有了细小的分叉。明德楼和图书馆的窗框也修过了。
+这次能走到河东 19 至 26 号楼了。操场边的路也接上了，去教职餐厅、明文苑北侧竹林和模拟法庭，都能在地图上点地名直接去。
 
-[在图书馆前选条路](https://jimmery11235.github.io/shupl-walk/#libsq)　·　[看每一版改了什么](https://github.com/jimmery11235/shupl-walk/releases)
+[在 24 号楼前走走](https://jimmery11235.github.io/shupl-walk/?v=510#d24)　·　[看每一版改了什么](https://github.com/jimmery11235/shupl-walk/releases)
 
 ## Contributors
 

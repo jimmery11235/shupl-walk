@@ -33,11 +33,26 @@ function persist(){
 function initialView(pt){return {...framing(pt),auto:true}}
 function framing(pt){
  if(innerHeight>innerWidth){
+  if(pt.id==='mingB')return {yaw:-104,pitch:13,zoom:.78};
+  if(pt.id==='faculty')return {yaw:0,pitch:22,zoom:.74};
+  if(pt.id==='fcEast')return {yaw:1,pitch:18,zoom:.82};
+  if(pt.id==='mock')return {yaw:-100,pitch:4,zoom:1.53};
+  if(pt.id==='forest')return {yaw:30,pitch:2,zoom:.80};
+  if(pt.id==='bamboo')return {yaw:-163,pitch:0,zoom:.94};
+  if(pt.id==='yard21')return {yaw:-10,pitch:13,zoom:.82};
+  if(pt.id==='ball')return {yaw:-12,pitch:5,zoom:.84};
   if(pt.id==='gate')return {yaw:12.75,pitch:-1.2,zoom:.82};
   if(pt.id==='yong')return {yaw:0,pitch:11,zoom:.85};
   if(pt.id==='lw0')return {yaw:90,pitch:10,zoom:.88};
   if(pt.id==='e6')return {yaw:64,pitch:2,zoom:.96};
  }
+ if(['court19','d22','d23','d25','d26','lotw7','w20'].includes(pt.id))return {yaw:pt.yaw,pitch:pt.pitch,zoom:innerHeight>innerWidth ? .78 : .83};
+ if(pt.id==='mingB')return {yaw:-103,pitch:19,zoom:.77};
+ if(pt.id==='faculty')return {yaw:0,pitch:21,zoom:.78};
+ if(pt.id==='fcEast')return {yaw:0,pitch:18,zoom:.88};
+ if(pt.id==='mock')return {yaw:-100,pitch:4,zoom:1.50};
+ if(pt.id==='lawEast')return {yaw:-40,pitch:3,zoom:.86};
+ if(pt.id==='turnS')return {yaw:12,pitch:1,zoom:.88};
  if(pt.id==='hc38')return {yaw:111,pitch:0,zoom:.90};
  if(pt.id==='ln2')return {yaw:3,pitch:6,zoom:.92};
  return {yaw:pt.yaw,pitch:pt.pitch,zoom:1};
@@ -162,6 +177,7 @@ function makeGL(){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
  return {upload(img){
+   if(gl.isContextLost())return;
    const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
    if(img.width>max){let tmp=document.createElement('canvas');tmp.width=max;tmp.height=max/2;tmp.getContext('2d').drawImage(img,0,0,max,max/2);img=tmp}
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
@@ -213,9 +229,15 @@ function resize(el,d){
  const w=Math.max(1,Math.round(el.clientWidth*d)),h=Math.max(1,Math.round(el.clientHeight*d));
  if(el.width!==w||el.height!==h){el.width=w;el.height=h}
 }
-let engine=makeGL()||makeCPU();
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('正在恢复全景')});
-cv.addEventListener('webglcontextrestored',()=>{engine=makeGL();if(here)visit(here.id,{yaw,pitch,zoom:magnify})});
+let engine=makeGL()||makeCPU(),displayedImage=null,viewLost=false;
+cv.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();viewLost=true;finishFade();toast('正在恢复全景');
+});
+cv.addEventListener('webglcontextrestored',()=>{
+ engine=makeGL();viewLost=false;
+ if(displayedImage){engine.upload(displayedImage);requestDraw()}
+ if($('#hint').textContent==='正在恢复全景')$('#hint').classList.remove('show');
+});
 const cache=new Map();
 function photo(id,priority='high'){
  if(cache.has(id)){const p=cache.get(id);cache.delete(id);cache.set(id,p);return p}
@@ -225,7 +247,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=509';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=510';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -248,12 +270,13 @@ async function visit(id,view,via){
   const img=await photo(id);
   if(tag!==token)return;
   const from=nodes[via]||here;let still;
-  if(here&&id!==here.id&&!reduced&&!hands.size&&typeof scene.animate==='function'){
+  if(here&&!viewLost&&id!==here.id&&!reduced&&!hands.size&&typeof scene.animate==='function'){
    finishFade();engine.draw([]);
    still=document.createElement('canvas');still.width=cv.width;still.height=cv.height;still.className='freeze';
    still.getContext('2d').drawImage(cv,0,0);scene.append(still);
   }
-  engine.upload(img);
+  if(!viewLost)engine.upload(img);
+  displayedImage=img;
   if(view){yaw=view.yaw;pitch=view.pitch;magnify=view.zoom??1}
   else if(from) {
    const angle=bearing(from,nodes[id]);yaw=angle;
@@ -301,7 +324,7 @@ function ranked(back=false){
 }
 // The marker stays on the measured pavement immediately ahead. Only the
 // landing panorama changes. Never skip a junction, staircase, or sharp bend.
-const keepStops=new Set('g2 g9 g19 yong hc12 hc25 hc38 libsq lw1 e0 e1 e2 e6'.split(' '));
+const keepStops=new Set('g2 g9 g19 yong hc12 hc25 hc38 libsq lw1 e0 e1 e2 e6 d22 d23 d24 d25 d26 yard21 ball forest g8 hc10 hc27 mingB turnS faculty fcEast courtBridge lawEast mock bamboo'.split(' '));
 const paceButton=$('#pace');
 let quick=true;
 try{quick=localStorage.getItem('shupl-pace')!=='slow'}catch(e){}
@@ -351,8 +374,8 @@ function prime(tag){
 const signs=new Map();
 for(const [chain,outbound,inbound] of [
  ['gate','往庸夫楼','往南门'],
- ['lwest0','往西门','回西广场'],['lw1','往正门','回西广场'],
- ['ln0','绕北面','往西广场'],['hc0','往图书馆','往庸夫楼'],['wc0','去西广场','回桥头'],['ls0','沿南岸','往西广场'],
+ ['lwest0','往图书馆','回西广场'],['lw1','往正门','回西广场'],
+ ['ln0','绕北面','往西广场'],['hc0','往图书馆','往庸夫楼'],['wc0','往西广场','往南门'],['ls0','沿南岸','往西广场'],
  ['n1','沿北岸','往崇文桥'],['s1','沿南岸','往崇文桥']
 ]){
  const route=lines.find(p=>p.includes(chain));
@@ -363,13 +386,157 @@ for(const [key,title] of Object.entries({
  'g4>g5':'进校门','g5>g6':'往前走','g6>g7':'往前走','g7>g8':'过路口','g8>g9':'进梧桐道',
  'yong>yf0':'往操场','yf0>yong':'往南门','yf0>hc0':'往操场','hc0>yf0':'往庸夫楼',
  'hc10>hc11':'沿操场走','hc11>hc10':'往庸夫楼',
- 'hc41>wc0':'往西门','hc41>hc40':'过桥','hc41>ls0':'走南岸','libsq>wc2':'往南门',
- 'libcross>lw0':'往西门','lw0>lw1':'到台阶前','lw1>lw0':'回广场',
+ 'hc41>wc0':'往图书馆','wc0>wc1':'往前路口','wc1>wc2':'往图书馆','wc1>wc0':'往南门','wc2>wc1':'往过街口','hc41>hc40':'过桥','hc41>ls0':'走南岸','libsq>wc2':'往大草坪',
+ 'libcross>lw0':'往正门','lw0>lw1':'到台阶前','lw1>lw0':'回广场',
  'ln24>n6':'往崇文桥','n6>ln24':'绕北面','ls21>s6':'往崇文桥','s6>ls21':'走南岸'
 }))signs.set(key,title);
+// Station names refer to the next decision on each pavement.
+for (const [chain,there,back] of [
+ ['wc1 zebra','过街去草坪','回图书馆'],
+ ['zebra lawn','去大草坪','过街回图书馆'],
+ ['bank lawn','到大草坪','去河边'],
+ ['lawn lsw1 rock lsw2 lsw3 lne','往 22 号楼','回大草坪'],
+ ['lne spr1 spr2 spr3 spr4 spr5 spr6 r24','往 24 号楼','往大草坪'],
+ ['r24 hw1 hw2 hw3 forest','往林荫道','往 24 号楼'],
+ ['forest hw4 hw5 hw6 hw7 elm','沿林荫道','回林边'],
+ ['r24 lnw1 lnw2 lnw3 d24','往 24 号楼','往东路口'],
+ ['d24 lnw4 lnw5 lnw6 lnw7 lnw8 lnw9 lnw10 quad','往篮球场','往 24 号楼'],
+ ['quad lnw11 lnw12 lnw13 lnw14 lnw15 lnw16 lnw17 lnw18 w20','往 20 号楼','往篮球场'],
+ ['bank brk1 brk2 brk3 brk4 brk5 brk6 brk7 brk8 swl','沿河往西','往图书馆'],
+ ['swl brk9 brk10 brk11 brk12 brk13 brk14 brk15 brk16 w19','往西路口','往大草坪'],
+ ['lne aln1 aln2 aln3 aln4 d22','往 22 号楼','往草坪东侧'],
+ ['d22 aln5 aln6 aln7 aln8 nwl','往西路口','往 22 号楼'],
+ ['nwl aln9 aln10 aln11 aln12 court19','往 19 号楼','往大草坪'],
+ ['court19 aln13 aln14 aln15 cedar','到西路口','往 19 号楼'],
+ ['swl ash1 ash2 ash3 ash4 nwl','往 23 号楼','去河边'],
+ ['nwl ash5 ash6 ash7 d23','往 23 号楼','往大草坪'],
+ ['d23 ash8 ash9 quad','往篮球场','往 23 号楼'],
+ ['quad hoop','往篮球场','往 23 号楼'],
+ ['hoop ash10 ash11 d25','往 25 号楼','往篮球场'],
+ ['d25 ash12 ash13 d21','往 21 号楼','往 25 号楼'],
+ ['d21 ash14 ash15 d26','往 26 号楼','往 21 号楼'],
+ ['d26 ash16 n26','去北路口','往 26 号楼'],
+ ['hoop cup1 cup2 cup3 ball','往篮球场','回东路口'],
+ ['ball cup4 halfcourt','沿场边走','往篮球场'],
+ ['w19 elmw1 elmw2 elmw3 elmw4 cedar','往 19 号楼','去河边'],
+ ['cedar elmw5 elmw6 elmw7 elmw8 elmw9 elmw10 w20','往 20 号楼','往 19 号楼'],
+ ['w20 elmw11 elmw12 elmw13 elmw14 elmw15','往 21 号楼','往 20 号楼'],
+ ['elmw15 pine1 p21','往 21 号楼','往 20 号楼'],
+ ['p21 pine2 pine3 pine4 west21','绕到楼北','到西路口'],
+ ['west21 pine5 pine6 pine7 pine8 pine9 back21','往 26 号楼','去西弯道'],
+ ['back21 pine10 pine11 pine12 pine13 pine14 pine15 n26','往 26 号楼','往 21 号楼'],
+ ['p21 lotw1 lotw2 lotw3 yard21','到 21 号楼','到西路口'],
+ ['yard21 lotw4 lotw5 lotw6 lotw7 d21','去东路口','到 21 号楼'],
+ ['g8 mwk1 mwk2 mwk3 mwk4 mwk5 mwk6 mindS mwk7 mwk8 turnS','往操场','回南门'],
+ ['turnS mwk9 mwk10 mwk11 mwk12 mwk13 mwk14 mwk15 mwk16 mwk17 mwk18 mwk19 mingB','往明德楼 B 座','回操场南侧'],
+ ['mingB mwk20 mwk21 mwk22 mwk23 mwk24 mwk25 mwk26 mwk27 mwk28 hc10','往北路口','往明德楼 B 座'],
+ ['hc27 fc1 faculty','教工活动中心','回十字路口'],
+ ['faculty fc2 fc3 fcEast','往教职餐厅','回正门'],
+ ['fcEast fc4 fcEnd','往东侧','回教职餐厅'],
+ ['e2 bm1 bm2 bm3 bamboo','往竹林','回明文苑'],
+ ['e1 ce1 ce2 ce3 ce4 ce5 ce6 ce7 ce8 ce9 ce10 ce11 ce12 ce13 eastHead','沿湖往北','往崇文桥'],
+ ['eastHead courtBridge','往明法苑','往南桥头'],
+ ['courtBridge ce14 ce15 ce16 ce17 ce18 lawEast','沿校道走','往湖边'],
+ ['lawEast ce19 ce20 ce21 ce22 ce23 mock','往模拟法庭','回明法苑'],
+ ]){
+ const path=chain.split(' ');
+ path.slice(1).forEach((v,i)=>{const u=path[i];signs.set(u+'>'+v,there);signs.set(v+'>'+u,back)});
+}
+for (const [way, text] of Object.entries({"g8>g7": "往南门", "g8>g9": "往梧桐道", "g8>mwk1": "往操场", "hc10>hc9": "往庸夫楼", "hc10>hc11": "往图书馆", "hc10>mwk28": "往明德楼 B 座", "hc27>hc26": "往操场", "hc27>hc28": "往图书馆", "hc27>fc1": "往教工活动中心", "e1>e0": "往崇文桥", "e1>e2": "往明文苑", "e1>ce1": "往明法苑", "e2>e1": "往崇文桥", "e2>e3": "往中庭", "e2>bm1": "往竹林"})) signs.set(way,text);
+const branchLabels={
+ "wc1": {
+  "wc0": "往南门",
+  "wc2": "图书馆",
+  "zebra": "大草坪"
+ },
+ "lawn": {
+  "bank": "河边",
+  "lsw1": "22 号楼",
+  "zebra": "图书馆"
+ },
+ "lne": {
+  "lsw3": "草坪",
+  "spr1": "24 号楼",
+  "aln1": "22 号楼"
+ },
+ "r24": {
+  "spr6": "草坪",
+  "hw1": "林荫道",
+  "lnw1": "24 号楼"
+ },
+ "quad": {
+  "lnw10": "24 号楼",
+  "lnw11": "20 号楼",
+  "ash9": "23 号楼",
+  "hoop": "篮球场"
+ },
+ "w20": {
+  "lnw18": "篮球场",
+  "elmw10": "19 号楼",
+  "elmw11": "21 号楼"
+ },
+ "swl": {
+  "brk8": "图书馆",
+  "brk9": "沿河西行",
+  "ash1": "23 号楼"
+ },
+ "nwl": {
+  "aln8": "22 号楼",
+  "aln9": "19 号楼",
+  "ash4": "河边",
+  "ash5": "23 号楼"
+ },
+ "cedar": {
+  "aln15": "19 号楼",
+  "elmw4": "河边",
+  "elmw5": "20 号楼"
+ },
+ "hoop": {
+  "quad": "23 号楼",
+  "ash10": "25 号楼",
+  "cup1": "篮球场"
+ },
+ "d21": {
+  "ash13": "25 号楼",
+  "ash14": "26 号楼",
+  "lotw7": "21 号楼"
+ },
+ "p21": {
+  "pine1": "20 号楼",
+  "pine2": "绕到楼北",
+  "lotw1": "21 号楼"
+ },
+ "g8": {
+  "g7": "南门",
+  "g9": "梧桐道",
+  "mwk1": "操场"
+ },
+ "hc10": {
+  "hc9": "庸夫楼",
+  "hc11": "图书馆",
+  "mwk28": "明德楼 B 座"
+ },
+ "hc27": {
+  "hc26": "操场",
+  "hc28": "图书馆",
+  "fc1": "教工活动中心"
+ },
+ "e1": {
+  "e0": "崇文桥",
+  "e2": "明文苑",
+  "ce1": "明法苑"
+ },
+ "e2": {
+  "e1": "崇文桥",
+  "e3": "中庭",
+  "bm1": "竹林"
+ }
+};
+
+branchLabels.libsq={lwest0:'图书馆',wc2:'大草坪'};
 const sidePaths={
  b3:[['去长椅','i1'],['柳树下','i3']],
- hc41:[['西门','wc0'],['沿湖','ls0']],
+ hc41:[['图书馆','wc0'],['沿湖','ls0']],
  libcross:[['正门','lw0'],['绕北侧','ln0']]
 };
 
@@ -444,7 +611,7 @@ const landings={
  'e1>e2':[5.395,0.063,-0.00921,0.00239],
  'e2>e1':[5.735,0.063,-0.00867,0.00225],
  'e2>e3':[5.6,0.07375],
- 'e3>e2':[5.6,0.07684,-0.00376,0.0],
+ 'e3>e2':[5.6,0.07684,-0.00376,-0.0],
  'e3>e4':[5.6,0.07375,0.0,0.00025],
  'e4>e3':[5.6,0.07375,0.0,0.00025],
  'e4>e5':[5.6,0.08033,0.00173,-0.0],
@@ -479,7 +646,7 @@ const landings={
  'g7>g6':[4.9174,0.06868,-0.0,-0.00164],
  'g7>g8':[4.885,0.069,0.0,0.0107],
  'g8>g7':[5.14,0.069,-0.0,-0.01053],
- 'g8>g9':[5.5649,0.04781,-0.0,-0.00523],
+ 'g8>g9':[5.5649,0.04781,0.0,-0.00523],
  'g9>g8':[5.5649,0.05602,-0.00024,-0.00527],
  'g9>g10':[5.6,0.046],
  'g10>g9':[5.6,0.046],
@@ -536,7 +703,7 @@ const landings={
  'ln0>ln1':[5.6,0.031],
  'ln1>ln0':[5.6,0.031],
  'ln1>ln2':[5.6,0.085],
- 'ln2>ln1':[5.6,0.085,0.0,0.00511],
+ 'ln2>ln1':[5.6,0.085,-0.0,0.00511],
  'ln2>ln3':[5.6,0.085],
  'ln3>ln2':[5.6,0.085],
  'ln3>ln4':[5.6,0.1231],
@@ -563,10 +730,10 @@ const landings={
  'ln14>ln13':[5.3612,0.1225],
  'ln14>ln15':[5.3576,0.12239,-0.00012,0.00015],
  'ln15>ln14':[5.3576,0.1225],
- 'ln15>ln16':[5.6,0.1195,0.0,0.00051],
+ 'ln15>ln16':[5.6,0.1195,-0.0,0.00051],
  'ln16>ln15':[5.6,0.12131,-0.00016,0.00043],
- 'ln16>ln17':[5.6,0.11524,0.0,0.00051],
- 'ln17>ln16':[5.6,0.11663,0.0,0.00051],
+ 'ln16>ln17':[5.6,0.11524,-0.0,0.00051],
+ 'ln17>ln16':[5.6,0.11663,-0.0,0.00051],
  'ln17>ln18':[5.6,0.11119,-0.0001,0.00049],
  'ln18>ln17':[5.6,0.11251,-1e-05,0.00041],
  'ln18>ln19':[5.6,0.10638,-0.00035,0.00092],
@@ -629,10 +796,10 @@ const landings={
  'hc20>hc19':[5.6,0.117],
  'hc20>hc21':[5.6,0.117],
  'hc21>hc20':[5.6,0.117],
- 'hc21>hc22':[5.6,0.076,0.00197,-0.0],
+ 'hc21>hc22':[5.6,0.076,0.00197,0.0],
  'hc22>hc21':[5.6,0.117],
  'hc22>hc23':[3.15878,0.10523,0.02959,-0.02236,1.766193,2.61886],
- 'hc23>hc22':[3.85174,0.076,2e-05,-0.0,-0.485501,-3.821019],
+ 'hc23>hc22':[3.85174,0.076,2e-05,0.0,-0.485501,-3.821019],
  'hc23>hc24':[4.06238,0.063,0.0,0.0,1.93,3.574641],
  'hc24>hc23':[3.74538,0.076,0.0,0.0,-2.360215,-2.90813],
  'hc24>hc25':[3.775,0.069,0.0,-0.01391],
@@ -672,9 +839,9 @@ const landings={
  'hc41>wc0':[5.6,0.063,0.00015,0.00073],
  'wc0>hc41':[5.6,0.0638,9e-05,0.00046],
  'wc0>wc1':[5.6,0.031],
- 'wc1>wc0':[5.6,0.04132,-0.00228,-0.01753],
- 'wc1>wc2':[5.495,0.031],
- 'wc2>wc1':[5.495,0.031],
+ 'wc1>wc0':[5.6,0.06095,-0.00348,-0.01922],
+ 'wc1>wc2':[5.6,0.031],
+ 'wc2>wc1':[5.6,0.031],
  'wc2>libsq':[5.076,0.031],
  'libsq>wc2':[5.076,0.031],
  'hc41>ls0':[5.14,0.117],
@@ -683,8 +850,8 @@ const landings={
  'ls1>ls0':[5.6,0.117],
  'ls1>ls2':[5.6,0.117],
  'ls2>ls1':[5.6,0.117],
- 'ls2>ls3':[4.44296,0.117,0.0,0.0,4.086046,-1.744738],
- 'ls3>ls2':[4.49987,0.117,0.0,0.0,-4.320835,1.256669],
+ 'ls2>ls3':[4.43462,0.117,0.0,0.0,4.110649,-1.663849],
+ 'ls3>ls2':[4.49996,0.117,0.0,0.0,-4.341289,1.184406],
  'ls3>ls4':[5.6,0.117],
  'ls4>ls3':[5.6,0.117],
  'ls4>ls5':[5.6,0.117],
@@ -723,6 +890,460 @@ const landings={
  'ls21>ls20':[5.0764,0.117],
  'ls21>s6':[5.225,0.13073,0.00303,0.00079],
  's6>ls21':[5.6,0.12015,0.00329,0.00033],
+ 'wc1>zebra':[5.6,0.10495,-0.03431,-0.0],
+ 'zebra>wc1':[5.6,0.031],
+ 'zebra>lawn':[4.29,0.069,-0.01045,-0.0],
+ 'lawn>zebra':[5.65,0.069,0.00993,-0.0],
+ 'bank>lawn':[5.6,0.09972,-0.02827,0.00011],
+ 'lawn>bank':[5.6,0.09972,-0.02827,0.00011],
+ 'lawn>lsw1':[5.6,0.117],
+ 'lsw1>lawn':[5.6,0.117],
+ 'lsw1>rock':[5.6,0.117],
+ 'rock>lsw1':[5.6,0.117],
+ 'rock>lsw2':[5.6,0.117],
+ 'lsw2>rock':[5.6,0.117],
+ 'lsw2>lsw3':[5.6,0.117],
+ 'lsw3>lsw2':[5.6,0.117],
+ 'lsw3>lne':[5.6,0.11355,-0.00358,-0.00822],
+ 'lne>lsw3':[5.6,0.11674,-3e-05,-0.00144],
+ 'lne>spr1':[5.6,0.11659,-0.00142,0.00282],
+ 'spr1>lne':[5.6,0.1154,-0.00449,0.0066],
+ 'spr1>spr2':[5.6,0.117],
+ 'spr2>spr1':[5.6,0.117],
+ 'spr2>spr3':[5.6,0.117],
+ 'spr3>spr2':[5.6,0.117],
+ 'spr3>spr4':[5.6,0.117],
+ 'spr4>spr3':[5.6,0.117],
+ 'spr4>spr5':[5.6,0.117],
+ 'spr5>spr4':[5.6,0.117],
+ 'spr5>spr6':[5.6,0.117],
+ 'spr6>spr5':[5.6,0.117],
+ 'spr6>r24':[5.6,0.08957,-0.02827,-0.00028],
+ 'r24>spr6':[5.6,0.08996,-0.02827,-0.00028],
+ 'r24>hw1':[5.395,0.0679,0.00832,0.00126],
+ 'hw1>r24':[5.6,0.0679],
+ 'hw1>hw2':[5.6,0.117],
+ 'hw2>hw1':[5.6,0.117],
+ 'hw2>hw3':[5.6,0.117],
+ 'hw3>hw2':[5.6,0.117],
+ 'hw3>forest':[5.6,0.117],
+ 'forest>hw3':[5.6,0.117],
+ 'forest>hw4':[5.6,0.117],
+ 'hw4>forest':[5.6,0.117],
+ 'hw4>hw5':[5.6,0.117],
+ 'hw5>hw4':[5.6,0.117],
+ 'hw5>hw6':[5.6,0.117],
+ 'hw6>hw5':[5.6,0.117],
+ 'hw6>hw7':[5.6,0.117],
+ 'hw7>hw6':[5.6,0.117],
+ 'hw7>elm':[5.6,0.117],
+ 'elm>hw7':[5.6,0.117],
+ 'r24>lnw1':[5.6,0.117],
+ 'lnw1>r24':[5.6,0.117],
+ 'lnw1>lnw2':[5.6,0.117],
+ 'lnw2>lnw1':[5.6,0.117],
+ 'lnw2>lnw3':[5.6,0.117],
+ 'lnw3>lnw2':[5.6,0.117],
+ 'lnw3>d24':[5.6,0.117],
+ 'd24>lnw3':[5.6,0.117],
+ 'd24>lnw4':[5.6,0.117],
+ 'lnw4>d24':[5.6,0.117],
+ 'lnw4>lnw5':[5.6,0.117],
+ 'lnw5>lnw4':[5.6,0.117],
+ 'lnw5>lnw6':[5.6,0.117],
+ 'lnw6>lnw5':[5.6,0.117],
+ 'lnw6>lnw7':[5.6,0.117],
+ 'lnw7>lnw6':[5.6,0.117],
+ 'lnw7>lnw8':[5.6,0.117],
+ 'lnw8>lnw7':[5.6,0.117],
+ 'lnw8>lnw9':[5.6,0.117],
+ 'lnw9>lnw8':[5.6,0.117],
+ 'lnw9>lnw10':[5.6,0.117],
+ 'lnw10>lnw9':[5.6,0.117],
+ 'lnw10>quad':[5.6,0.117],
+ 'quad>lnw10':[5.6,0.117],
+ 'quad>lnw11':[5.6,0.117],
+ 'lnw11>quad':[5.6,0.117],
+ 'lnw11>lnw12':[5.6,0.117],
+ 'lnw12>lnw11':[5.6,0.117],
+ 'lnw12>lnw13':[5.6,0.117],
+ 'lnw13>lnw12':[5.6,0.117],
+ 'lnw13>lnw14':[5.6,0.117],
+ 'lnw14>lnw13':[5.6,0.117],
+ 'lnw14>lnw15':[5.6,0.117],
+ 'lnw15>lnw14':[5.6,0.117],
+ 'lnw15>lnw16':[5.6,0.117],
+ 'lnw16>lnw15':[5.6,0.117],
+ 'lnw16>lnw17':[5.6,0.117],
+ 'lnw17>lnw16':[5.6,0.117],
+ 'lnw17>lnw18':[5.6,0.117],
+ 'lnw18>lnw17':[5.6,0.117],
+ 'lnw18>w20':[5.6,0.11368,0.01406,0.00239],
+ 'w20>lnw18':[5.6,0.117],
+ 'bank>brk1':[5.6,0.117],
+ 'brk1>bank':[5.6,0.117],
+ 'brk1>brk2':[5.6,0.117],
+ 'brk2>brk1':[5.6,0.117],
+ 'brk2>brk3':[5.6,0.117],
+ 'brk3>brk2':[5.6,0.117],
+ 'brk3>brk4':[5.6,0.117],
+ 'brk4>brk3':[5.6,0.117],
+ 'brk4>brk5':[5.6,0.117],
+ 'brk5>brk4':[5.6,0.117],
+ 'brk5>brk6':[5.6,0.117],
+ 'brk6>brk5':[5.6,0.117],
+ 'brk6>brk7':[5.6,0.117],
+ 'brk7>brk6':[5.6,0.117],
+ 'brk7>brk8':[5.6,0.117],
+ 'brk8>brk7':[5.6,0.117],
+ 'brk8>swl':[5.6,0.117],
+ 'swl>brk8':[5.6,0.117],
+ 'swl>brk9':[5.6,0.117],
+ 'brk9>swl':[5.6,0.117],
+ 'brk9>brk10':[5.6,0.117],
+ 'brk10>brk9':[5.6,0.117],
+ 'brk10>brk11':[5.6,0.117],
+ 'brk11>brk10':[5.6,0.117],
+ 'brk11>brk12':[5.6,0.117],
+ 'brk12>brk11':[5.6,0.117],
+ 'brk12>brk13':[5.6,0.117],
+ 'brk13>brk12':[5.6,0.117],
+ 'brk13>brk14':[5.6,0.117],
+ 'brk14>brk13':[5.6,0.117],
+ 'brk14>brk15':[5.6,0.117],
+ 'brk15>brk14':[5.6,0.117],
+ 'brk15>brk16':[5.6,0.117],
+ 'brk16>brk15':[5.6,0.117],
+ 'brk16>w19':[5.6,0.117],
+ 'w19>brk16':[5.6,0.117],
+ 'lne>aln1':[5.6,0.1523,0.00124,0.00025],
+ 'aln1>lne':[5.6,0.1523,-0.00124,-0.00025],
+ 'aln1>aln2':[5.6,0.1523,0.00124,0.00025],
+ 'aln2>aln1':[5.6,0.1523,-0.00124,-0.00025],
+ 'aln2>aln3':[5.6,0.1523,0.00059,0.00012],
+ 'aln3>aln2':[6.245,0.1523],
+ 'aln3>aln4':[5.6,0.1523],
+ 'aln4>aln3':[5.6,0.157,-0.00057,-0.00025],
+ 'aln4>d22':[5.6,0.1523],
+ 'd22>aln4':[5.6,0.157,4e-05,-0.00025],
+ 'd22>aln5':[5.6,0.1523],
+ 'aln5>d22':[4.97,0.1523],
+ 'aln5>aln6':[5.6,0.1523],
+ 'aln6>aln5':[5.6,0.1523,0.00093,0.00012],
+ 'aln6>aln7':[5.6,0.1523],
+ 'aln7>aln6':[5.6,0.1523],
+ 'aln7>aln8':[5.6,0.1523],
+ 'aln8>aln7':[5.6,0.1523],
+ 'aln8>nwl':[5.6,0.15224],
+ 'nwl>aln8':[5.6,0.15224],
+ 'nwl>aln9':[5.6,0.15224],
+ 'aln9>nwl':[5.6,0.15224],
+ 'aln9>aln10':[5.6,0.15224],
+ 'aln10>aln9':[5.6,0.15224],
+ 'aln10>aln11':[5.6,0.15224],
+ 'aln11>aln10':[5.6,0.15224],
+ 'aln11>aln12':[5.6,0.15224],
+ 'aln12>aln11':[5.6,0.15224],
+ 'aln12>court19':[5.6,0.15224],
+ 'court19>aln12':[5.6,0.15224],
+ 'court19>aln13':[5.6,0.15224],
+ 'aln13>court19':[5.6,0.15224],
+ 'aln13>aln14':[5.6,0.15224],
+ 'aln14>aln13':[5.6,0.15224],
+ 'aln14>aln15':[5.6,0.15224],
+ 'aln15>aln14':[5.6,0.15224],
+ 'aln15>cedar':[5.6,0.15099,0.00845,0.00155],
+ 'cedar>aln15':[5.6,0.15224],
+ 'swl>ash1':[5.6,0.117],
+ 'ash1>swl':[5.6,0.117],
+ 'ash1>ash2':[5.6,0.117],
+ 'ash2>ash1':[5.6,0.117],
+ 'ash2>ash3':[5.6,0.117],
+ 'ash3>ash2':[5.6,0.117],
+ 'ash3>ash4':[5.6,0.117],
+ 'ash4>ash3':[5.6,0.117],
+ 'ash4>nwl':[5.6,0.11832,-0.00269,0.01056],
+ 'nwl>ash4':[5.6,0.117,-0.00017,0.00047],
+ 'nwl>ash5':[5.6,0.117,7e-05,-0.00074],
+ 'ash5>nwl':[5.6,0.14578,0.00347,-0.01783],
+ 'ash5>ash6':[5.6,0.117],
+ 'ash6>ash5':[5.6,0.117],
+ 'ash6>ash7':[5.6,0.117],
+ 'ash7>ash6':[5.6,0.117],
+ 'ash7>d23':[5.6,0.117],
+ 'd23>ash7':[5.6,0.117],
+ 'd23>ash8':[5.6,0.117],
+ 'ash8>d23':[5.6,0.117],
+ 'ash8>ash9':[5.6,0.117],
+ 'ash9>ash8':[5.6,0.117],
+ 'ash9>quad':[5.6,0.117],
+ 'quad>ash9':[5.6,0.117],
+ 'quad>hoop':[5.6,0.117],
+ 'hoop>quad':[5.6,0.117],
+ 'hoop>ash10':[5.6,0.117],
+ 'ash10>hoop':[5.6,0.117],
+ 'ash10>ash11':[5.6,0.117],
+ 'ash11>ash10':[5.6,0.117],
+ 'ash11>d25':[5.6,0.117],
+ 'd25>ash11':[5.6,0.117],
+ 'd25>ash12':[5.6,0.117],
+ 'ash12>d25':[5.6,0.117],
+ 'ash12>ash13':[5.6,0.117],
+ 'ash13>ash12':[5.6,0.117],
+ 'ash13>d21':[5.6,0.117],
+ 'd21>ash13':[5.6,0.117],
+ 'd21>ash14':[5.6,0.117],
+ 'ash14>d21':[5.6,0.117],
+ 'ash14>ash15':[5.6,0.117],
+ 'ash15>ash14':[5.6,0.117],
+ 'ash15>d26':[5.6,0.117],
+ 'd26>ash15':[5.6,0.117],
+ 'd26>ash16':[5.6,0.117],
+ 'ash16>d26':[5.6,0.117],
+ 'ash16>n26':[5.6,0.117],
+ 'n26>ash16':[5.6,0.117],
+ 'hoop>cup1':[5.3153,0.107],
+ 'cup1>hoop':[5.3153,0.117],
+ 'cup1>cup2':[5.3153,0.107],
+ 'cup2>cup1':[5.3153,0.107],
+ 'cup2>cup3':[5.6,0.107],
+ 'cup3>cup2':[5.6,0.107],
+ 'cup3>ball':[5.6,0.107],
+ 'ball>cup3':[5.6,0.107],
+ 'ball>cup4':[5.6,0.107],
+ 'cup4>ball':[5.6,0.107],
+ 'cup4>halfcourt':[5.6,0.107],
+ 'halfcourt>cup4':[5.6,0.107],
+ 'w19>elmw1':[5.6,0.08623,0.02132,0.00446],
+ 'elmw1>w19':[5.6,0.08596,0.02132,0.00446],
+ 'elmw1>elmw2':[5.6,0.117],
+ 'elmw2>elmw1':[5.6,0.117],
+ 'elmw2>elmw3':[5.6,0.117],
+ 'elmw3>elmw2':[5.6,0.117],
+ 'elmw3>elmw4':[5.6,0.117],
+ 'elmw4>elmw3':[5.6,0.117],
+ 'elmw4>cedar':[5.6,0.10044,0.01543,-0.01336],
+ 'cedar>elmw4':[5.6,0.117,0.00026,-0.00152],
+ 'cedar>elmw5':[5.6,0.117,-4e-05,0.00048],
+ 'elmw5>cedar':[5.6,0.09007,0.01677,0.01778],
+ 'elmw5>elmw6':[5.6,0.117],
+ 'elmw6>elmw5':[5.6,0.117],
+ 'elmw6>elmw7':[5.6,0.117],
+ 'elmw7>elmw6':[5.6,0.117],
+ 'elmw7>elmw8':[5.6,0.117],
+ 'elmw8>elmw7':[5.6,0.117],
+ 'elmw8>elmw9':[5.6,0.117],
+ 'elmw9>elmw8':[5.6,0.117],
+ 'elmw9>elmw10':[5.6,0.117],
+ 'elmw10>elmw9':[5.6,0.117],
+ 'elmw10>w20':[5.6,0.09058,0.02132,0.00446],
+ 'w20>elmw10':[5.6,0.09034,0.02132,0.00446],
+ 'w20>elmw11':[5.6,0.09111,0.02131,0.00446],
+ 'elmw11>w20':[5.6,0.09105,0.02132,0.00446],
+ 'elmw11>elmw12':[5.6,0.117],
+ 'elmw12>elmw11':[5.6,0.117],
+ 'elmw12>elmw13':[5.6,0.117],
+ 'elmw13>elmw12':[5.6,0.117],
+ 'elmw13>elmw14':[5.6,0.117],
+ 'elmw14>elmw13':[5.6,0.117],
+ 'elmw14>elmw15':[5.6,0.117],
+ 'elmw15>elmw14':[5.6,0.117],
+ 'elmw15>pine1':[5.6,0.117],
+ 'pine1>elmw15':[5.6,0.117],
+ 'pine1>p21':[5.6,0.07309,0.0092,-0.00662],
+ 'p21>pine1':[5.6,0.117],
+ 'p21>pine2':[5.6,0.10873,-0.00249,0.02335],
+ 'pine2>p21':[5.6,0.07248,0.00871,0.0014],
+ 'pine2>pine3':[5.6,0.117],
+ 'pine3>pine2':[5.6,0.117],
+ 'pine3>pine4':[5.6,0.117],
+ 'pine4>pine3':[5.6,0.117],
+ 'pine4>west21':[5.6,0.117],
+ 'west21>pine4':[5.6,0.117],
+ 'west21>pine5':[3.5926,0.117],
+ 'pine5>west21':[3.5926,0.117],
+ 'pine5>pine6':[3.611,0.117],
+ 'pine6>pine5':[3.611,0.117],
+ 'pine6>pine7':[5.6,0.117],
+ 'pine7>pine6':[5.6,0.117],
+ 'pine7>pine8':[5.6,0.117],
+ 'pine8>pine7':[5.6,0.117],
+ 'pine8>pine9':[5.6,0.117],
+ 'pine9>pine8':[5.6,0.117],
+ 'pine9>back21':[5.6,0.117],
+ 'back21>pine9':[5.6,0.117],
+ 'back21>pine10':[5.6,0.117],
+ 'pine10>back21':[5.6,0.117],
+ 'pine10>pine11':[5.6,0.117],
+ 'pine11>pine10':[5.6,0.117],
+ 'pine11>pine12':[5.6,0.117],
+ 'pine12>pine11':[5.6,0.117],
+ 'pine12>pine13':[5.6,0.117],
+ 'pine13>pine12':[5.6,0.117],
+ 'pine13>pine14':[5.4375,0.117],
+ 'pine14>pine13':[5.4375,0.117],
+ 'pine14>pine15':[4.4183,0.117,-0.00022,0.0],
+ 'pine15>pine14':[4.4183,0.117],
+ 'pine15>n26':[5.286,0.117],
+ 'n26>pine15':[5.286,0.11314,-0.01504,-0.00929],
+ 'p21>lotw1':[5.6,0.0925],
+ 'lotw1>p21':[5.6,0.093],
+ 'lotw1>lotw2':[5.6,0.0925],
+ 'lotw2>lotw1':[5.6,0.0925],
+ 'lotw2>lotw3':[5.6,0.0925],
+ 'lotw3>lotw2':[5.6,0.0925],
+ 'lotw3>yard21':[5.6,0.0925],
+ 'yard21>lotw3':[5.6,0.0925],
+ 'yard21>lotw4':[5.6,0.0925],
+ 'lotw4>yard21':[5.6,0.0925],
+ 'lotw4>lotw5':[5.6,0.09338,0.00071,-0.00125],
+ 'lotw5>lotw4':[5.6,0.0925],
+ 'lotw5>lotw6':[5.6,0.0925],
+ 'lotw6>lotw5':[5.6,0.0925],
+ 'lotw6>lotw7':[5.6,0.0925,0.00111,0.00021],
+ 'lotw7>lotw6':[5.6,0.0925],
+ 'lotw7>d21':[5.6,0.117],
+ 'd21>lotw7':[5.6,0.117,0.00017,5e-05],
+ 'g8>mwk1':[4.97,0.11569,-0.0,0.02041],
+ 'mwk1>g8':[6.5,0.05723,0.0,-0.0055],
+ 'mwk1>mwk2':[5.31,0.123,0.0012,0.00019],
+ 'mwk2>mwk1':[4.205,0.123],
+ 'mwk2>mwk3':[3.95,0.123],
+ 'mwk3>mwk2':[5.6,0.123],
+ 'mwk3>mwk4':[6.33,0.123],
+ 'mwk4>mwk3':[4.12,0.123],
+ 'mwk4>mwk5':[4.8,0.123],
+ 'mwk5>mwk4':[5.65,0.123],
+ 'mwk5>mwk6':[6.33,0.123],
+ 'mwk6>mwk5':[5.225,0.123],
+ 'mwk6>mindS':[5.6,0.123],
+ 'mindS>mwk6':[4.12,0.123],
+ 'mindS>mwk7':[5.68059,0.123,0.00046,-0.00034],
+ 'mwk7>mindS':[4.74559,0.123],
+ 'mwk7>mwk8':[5.6,0.104],
+ 'mwk8>mwk7':[5.25559,0.123],
+ 'mwk8>turnS':[5.2982,0.117],
+ 'turnS>mwk8':[5.2982,0.104],
+ 'turnS>mwk9':[5.6,0.104],
+ 'mwk9>turnS':[5.6,0.117],
+ 'mwk9>mwk10':[5.6,0.117],
+ 'mwk10>mwk9':[5.6,0.117],
+ 'mwk10>mwk11':[5.6,0.117],
+ 'mwk11>mwk10':[5.6,0.117],
+ 'mwk11>mwk12':[5.6,0.117],
+ 'mwk12>mwk11':[5.6,0.117],
+ 'mwk12>mwk13':[5.6,0.117],
+ 'mwk13>mwk12':[5.6,0.117],
+ 'mwk13>mwk14':[5.6,0.117],
+ 'mwk14>mwk13':[5.6,0.117],
+ 'mwk14>mwk15':[5.6,0.117],
+ 'mwk15>mwk14':[5.6,0.117],
+ 'mwk15>mwk16':[5.6,0.117],
+ 'mwk16>mwk15':[5.6,0.117],
+ 'mwk16>mwk17':[5.6,0.117],
+ 'mwk17>mwk16':[5.6,0.117],
+ 'mwk17>mwk18':[5.6,0.117],
+ 'mwk18>mwk17':[5.6,0.117],
+ 'mwk18>mwk19':[5.6,0.117],
+ 'mwk19>mwk18':[5.6,0.117],
+ 'mwk19>mingB':[5.6,0.117],
+ 'mingB>mwk19':[5.6,0.117],
+ 'mingB>mwk20':[5.6,0.117],
+ 'mwk20>mingB':[5.6,0.117],
+ 'mwk20>mwk21':[5.6,0.117],
+ 'mwk21>mwk20':[5.6,0.117],
+ 'mwk21>mwk22':[5.6,0.117],
+ 'mwk22>mwk21':[5.6,0.117],
+ 'mwk22>mwk23':[5.6,0.117],
+ 'mwk23>mwk22':[5.6,0.117],
+ 'mwk23>mwk24':[5.6,0.117],
+ 'mwk24>mwk23':[5.6,0.117],
+ 'mwk24>mwk25':[5.6,0.117,0.00056,-1e-05],
+ 'mwk25>mwk24':[5.6,0.117],
+ 'mwk25>mwk26':[5.6,0.11605,0.00988,-0.00023],
+ 'mwk26>mwk25':[5.6,0.117,0.00456,-0.00012],
+ 'mwk26>mwk27':[5.6,0.11193,0.01541,-0.00031],
+ 'mwk27>mwk26':[5.6,0.11308,0.01427,-0.00029],
+ 'mwk27>mwk28':[5.4963,0.07978,-0.00209,-0.00631],
+ 'mwk28>mwk27':[5.4963,0.10766,0.01404,-0.00027],
+ 'mwk28>hc10':[5.4963,0.063],
+ 'hc10>mwk28':[5.4963,0.07464,-0.00206,-0.00625],
+ 'hc27>fc1':[5.6,0.117],
+ 'fc1>hc27':[3.81934,0.09943,9e-05,0.02343],
+ 'fc1>faculty':[5.6,0.117],
+ 'faculty>fc1':[5.6,0.117],
+ 'faculty>fc2':[5.6,0.117],
+ 'fc2>faculty':[5.6,0.117],
+ 'fc2>fc3':[5.6,0.117],
+ 'fc3>fc2':[5.6,0.117],
+ 'fc3>fcEast':[5.6,0.117],
+ 'fcEast>fc3':[5.6,0.117],
+ 'fcEast>fc4':[5.6,0.117],
+ 'fc4>fcEast':[5.6,0.117],
+ 'fc4>fcEnd':[5.6,0.117],
+ 'fcEnd>fc4':[5.6,0.117],
+ 'e2>bm1':[4.97,0.0806,0.00135,-0.00017],
+ 'bm1>e2':[5.6,0.0806,0.00084,-0.00012],
+ 'bm1>bm2':[5.6,0.1168,-0.00028,6e-05],
+ 'bm2>bm1':[5.6,0.117],
+ 'bm2>bm3':[5.6,0.1168],
+ 'bm3>bm2':[5.6,0.1168],
+ 'bm3>bamboo':[5.315,0.117],
+ 'bamboo>bm3':[5.315,0.1168],
+ 'e1>ce1':[5.5259,0.117],
+ 'ce1>e1':[5.5259,0.12549,-0.00485,0.0005],
+ 'ce1>ce2':[5.6,0.117],
+ 'ce2>ce1':[5.6,0.117],
+ 'ce2>ce3':[5.6,0.117],
+ 'ce3>ce2':[5.6,0.117],
+ 'ce3>ce4':[5.6,0.117],
+ 'ce4>ce3':[5.6,0.117],
+ 'ce4>ce5':[5.6,0.117],
+ 'ce5>ce4':[5.6,0.117],
+ 'ce5>ce6':[5.6,0.117],
+ 'ce6>ce5':[5.6,0.117],
+ 'ce6>ce7':[5.557,0.117],
+ 'ce7>ce6':[5.557,0.117],
+ 'ce7>ce8':[5.557,0.117],
+ 'ce8>ce7':[5.557,0.117],
+ 'ce8>ce9':[5.6,0.117],
+ 'ce9>ce8':[5.6,0.117],
+ 'ce9>ce10':[5.2198,0.117],
+ 'ce10>ce9':[5.2198,0.117],
+ 'ce10>ce11':[5.2198,0.117],
+ 'ce11>ce10':[5.2198,0.117],
+ 'ce11>ce12':[5.6,0.117],
+ 'ce12>ce11':[5.6,0.117],
+ 'ce12>ce13':[5.6,0.117],
+ 'ce13>ce12':[5.6,0.117],
+ 'ce13>eastHead':[5.6,0.12703,0.01586,0.0136],
+ 'eastHead>ce13':[5.6,0.117],
+ 'eastHead>courtBridge':[5.6,0.2685,0.00012,2e-05],
+ 'courtBridge>eastHead':[5.6,0.2685,0.00012,2e-05],
+ 'courtBridge>ce14':[5.6,0.2685],
+ 'ce14>courtBridge':[5.6,0.2685,-0.00062,-0.00012],
+ 'ce14>ce15':[5.6,0.271,-0.00035,-7e-05],
+ 'ce15>ce14':[5.6,0.271,0.0008,0.00037],
+ 'ce15>ce16':[5.6,0.117],
+ 'ce16>ce15':[5.6,0.117],
+ 'ce16>ce17':[5.6,0.117],
+ 'ce17>ce16':[5.6,0.117],
+ 'ce17>ce18':[5.6,0.117],
+ 'ce18>ce17':[5.6,0.117],
+ 'ce18>lawEast':[5.6,0.117],
+ 'lawEast>ce18':[5.6,0.117],
+ 'lawEast>ce19':[5.6,0.117],
+ 'ce19>lawEast':[5.6,0.117],
+ 'ce19>ce20':[5.6,0.117],
+ 'ce20>ce19':[5.6,0.117],
+ 'ce20>ce21':[5.6,0.104],
+ 'ce21>ce20':[5.6,0.104],
+ 'ce21>ce22':[5.6,0.117],
+ 'ce22>ce21':[5.6,0.117],
+ 'ce22>ce23':[5.6,0.117],
+ 'ce23>ce22':[5.6,0.117],
+ 'ce23>mock':[5.6,0.117],
+ 'mock>ce23':[5.6,0.117],
 };
 const rim=Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24),Math.sin(i*Math.PI/24)]);
 const chevron=[[-.72,-.22],[0,.64],[.72,-.22],[.53,-.51],[0,.1],[-.53,-.51]];
@@ -767,7 +1388,32 @@ const otherRoads={
  b3:[['回桥头','b2'],['明文苑','b4']],
  hc41:[['庸夫楼','hc40']],libcross:[['西广场','lwest2']]
 };
+// Looking straight at a facade can put both directions outside a phone's field of view.
+function sideView(){
+ if(links[here.id].length!==2||!westStops.has(here.id)||Math.abs(wrap(ranked()[0].angle-yaw))<=80)return null;
+ const entries=links[here.id].map(id=>[id,label(id).replace(/^(往|去|到|回)/,'')]);
+ if(new Set(entries.map(x=>x[1])).size<2)return null;
+ return Object.fromEntries(entries);
+}
+const westStops=new Set('yard21 d22 d23 d24 d25 d26 w20 court19 west21 ball forest mindS mingB turnS faculty fcEast eastHead courtBridge lawEast'.split(' '));
 function shortcuts(first){
+ const nearby=branchLabels[here.id]||sideView();
+ if(nearby){
+  const box=$('#islands');
+  const blind=!branchLabels[here.id]||Math.abs(wrap(first.angle-yaw))>80;
+  const exits=ranked().filter(({id})=>blind||id!==first.id).slice(0,2);
+  exits.sort((a,b)=>wrap(a.angle-yaw)-wrap(b.angle-yaw));
+  const ids=exits.map(e=>e.id).join(' ');
+  if(box.dataset.exits===ids)return;
+  box.dataset.exits=ids;box.replaceChildren();box.hidden=!exits.length;
+  for(const {id} of exits){
+   const b=document.createElement('button');
+   b.textContent=nearby[id];b.dataset.exit=id;
+   b.setAttribute('aria-label',label(id)+'，'+nodes[planStep(id).id].name);
+   b.onclick=()=>go(id);box.append(b);
+  }
+  return;
+ }
  const box=$('#islands'),key=here.id,options=sidePaths[key];
  if(!options){box.hidden=true;box.dataset.exits='';if(box.childElementCount)box.replaceChildren();return}
  const blind=Math.abs(wrap(first.angle-yaw))>80;
@@ -786,7 +1432,7 @@ function shortcuts(first){
 }
 
 function makeSteps(){
- steps.replaceChildren();$('#branches').replaceChildren();
+ steps.replaceChildren();$('#branches').replaceChildren();delete $('#islands').dataset.exits;
  shortcuts(ranked()[0]);
  if(here.id==='fork'){
   for(const [dir,target] of [['南岸','s1'],['北岸','n1'],['上桥','b0']]){
@@ -850,7 +1496,7 @@ function positionSteps(){
  const first=ranked()[0];
  shortcuts(first);
  const branch=here.id==='fork'&&Math.abs(wrap(yaw+90))<48;
- $('#walk').classList.toggle('junction',!!sidePaths[here.id]);
+ $('#walk').classList.toggle('junction',!!(sidePaths[here.id]||branchLabels[here.id]||!$('#islands').hidden));
  $('#branches').hidden=!branch;$('#back').hidden=$('#forward').hidden=branch;
  const dest=Math.abs(wrap(first.angle-yaw))>80?(links[here.id].length===1?'往回走':'转个身'):label(first.id);
  if($('#destination').textContent!==dest)$('#destination').textContent=dest;
@@ -877,7 +1523,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=509';
+const planUrl='assets/views/map.webp?v=510';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
@@ -901,7 +1547,7 @@ plan.onload=()=>{planFailed=false;if(here)drawMap()};loadPlan();
 // used as in the detailed map. Named stops are also native keyboard targets.
 const routeButton=$('#whole'),destinations=$('#destinations');
 let whole=false;
-const stops=[['lw0','图书馆'],['b3','崇文桥'],['e6','明文苑'],['yong','庸夫楼'],['g19','明德楼'],['gate','南门']];
+const stops=[['lw0','图书馆'],['b3','崇文桥'],['e6','明文苑'],['yong','庸夫楼'],['g19','明德楼'],['gate','南门'],['yard21','21 号楼'],['d24','24 号楼'],['lawn','大草坪'],['mock','模拟法庭'],['fcEast','教职餐厅']];
 for(const [id,name] of stops){
  const b=document.createElement('button');
  b.type='button';b.textContent=name;b.dataset.point=id;
@@ -919,7 +1565,10 @@ function overview(open){
 }
 routeButton.onclick=()=>{overview(!whole);drawMap()};
 function fullRoute(c,w,h){
- const wide=w>h*1.25,side=Math.max(1,Math.min(w,wide?h-10:h-102)),left=(w-side)/2,top=(h-side)/2;
+ const wide=w>h*1.18||h<394;
+ const cap=wide&&h<275;
+ const side=Math.max(1,wide?Math.min(w-176,h-(cap?49:12)):Math.min(w,h-103));
+ const left=(w-side)/2,top=wide?(h-side+(cap?37:0))/2:(h-side)*.49;
  const scale=side/744,X=x=>left+(x+214)*scale,Y=y=>top+(668-y)*scale;
  mp={X,Y,scale,cx:158,cy:296,minimum:1};
  c.setTransform(map.width/w,0,0,map.height/h,0,0);c.clearRect(0,0,w,h);
@@ -936,26 +1585,41 @@ function fullRoute(c,w,h){
   for(const line of lines)line.forEach((id,i)=>{const t=nodes[id];c[i?'lineTo':'moveTo'](X(t.x),Y(t.y))});
   c.strokeStyle=color;c.lineWidth=width;c.stroke();
  }
- // A little white break between the line and the pin makes each stop legible.
- const mid=Y(nodes.g19.y),step=Math.min(63,Math.max(43,side*.168)),dw=(w-side)/4;
+ // Reserve the two bottom corners for map controls. Each label links to an outdoor stop.
  const pins=[];
- for(const [i,btn] of Array.from(destinations.children).entries()){
-  const id=btn.dataset.point,t=nodes[id],px=X(t.x),py=Y(t.y);
-  let x,y;
-  if(wide){
-   x=i<3?w-dw:dw;
-   y=25+(i%3)*(h-105)*.5;
-  }else if(i<3){
-   x=w*(i+.5)/3;y=top/2;
+ const west=['yard21','lawn','yong','g19','gate'];
+ const east=cap?['mock','b3','e6','lw0','fcEast']:['mock','d24','b3','e6','lw0','fcEast'];
+ const portrait={
+  lawn:[.14,.460],lw0:[.663,.128],e6:[.873,.450],b3:[.639,.480],
+  fcEast:[.665,.667],yong:[.138,.615],g19:[.138,.774],gate:[.56,.925]
+ };
+ const north=['yard21','d24','mock'];
+ for(const btn of destinations.children){
+  const id=btn.dataset.point,t=nodes[id],px=X(t.x),py=Y(t.y),n=north.indexOf(id);
+  let x,y,bend=null;
+  btn.style.height='';
+  if(cap&&id==='d24'){
+   x=left+side*.43;y=21;
+  }else if(wide){
+   const first=west.includes(id),list=first?west:east;
+   const room=h-47,dy=Math.min(room/list.length, (h-78)/(list.length-1));
+   x=first?left*.5:w-left*.5;
+   y=(room-dy*(list.length-1))*.5+dy*list.indexOf(id);
+   if(dy<40)btn.style.height=Math.max(28,Math.floor(dy-3))+'px';
+   bend=[first?left-2:left+side+2,y];
+  }else if(n>=0){
+   x=w*(n+.5)/3;y=Math.max(22,top*.49);
   }else{
-   x=X(157);y=Math.min(h-76,mid+(i-4)*step);
+   const [u,v]=portrait[id];
+   x=left+u*side;y=top+v*side;
+   if(id==='b3')bend=[X(nodes.b3.x),y-8];
+   if(id==='fcEast')bend=[px+13,y];
   }
   btn.style.left=x+'px';btn.style.top=y+'px';
   btn.setAttribute('aria-current',String(id===here.id));
   for(const [size,ink] of [[4,'#fff'],[1.5,'#126f65']]){
    c.beginPath();c.moveTo(px,py);
-   if(wide)c.lineTo(i<3?left+side+3:left-3,y);
-   else if(i>=3)c.lineTo(x-44,y);
+   if(bend)c.lineTo(...bend);
    c.lineTo(x,y);c.strokeStyle=ink;c.lineWidth=size;c.stroke();
   }
   pins.push([px,py]);
@@ -991,18 +1655,29 @@ function drawMap(){
   c.strokeStyle=color;c.lineWidth=width;c.stroke();
  }
  for(const t of points)if(large||net.landmarks.includes(t.id))dot(t.id,large?clamp(scale*1.33,2.9,4.8):2.6,'#fff','#087669',large?1.8:1.5);
- const drawn=[],labels=[[215,441,'图书馆'],[43,123,'明德楼'],[-12,247,'庸夫楼'],[-31,-5,'南门'],[-66,77,'求实楼'],[109,465,'天马讲堂'],[136,339,'教工活动中心'],[120,171,'操场'],[-93,599,'21 号楼'],[323,403,'明镜湖'],[319,454,'崇文桥'],[417,461,'明文苑'],[272,486,'北岸'],[264,393,'南岸']];
+ // Visible names lead to the exterior view. Reserve room around each road dot.
+ const drawn=[],labels=[
+  [215,441,'图书馆','lw0'],[43,123,'明德楼','g19'],[-12,247,'庸夫楼','yong'],[-31,-5,'南门','gate'],
+  [-94,599,'21 号楼','yard21'],[-69,465,'19 号楼','court19'],[-75,500,'20 号楼','w20'],
+  [12,485,'22 号楼','d22'],[22,521,'23 号楼','d23'],[17,562,'24 号楼','d24'],
+  [-6,593,'25 号楼','d25'],[-12,628,'26 号楼','d26'],[35,442,'大草坪','lawn'],
+  [-81,544,'篮球场','ball'],[134,590,'青春上政林','forest'],
+  [109,465,'天马讲堂','ln1'],[120,171,'操场','hc16'],[323,403,'明镜湖','s4'],[319,454,'崇文桥','b3'],
+  [417,461,'明文苑','e6'],[272,486,'北岸','n4'],[264,393,'南岸','s4'],[-66,77,'求实楼'],[124,337,'教工活动中心','faculty'],[344,647,'模拟法庭','mock'],[335,600,'明法苑','lawEast'],[95,129,'B 座','mingB'],[419,538,'桥头','courtBridge'],[402,474,'竹林','bamboo']
+ ];
+ const hotspots=mp.hotspots=[];
  c.textAlign='center';c.textBaseline='middle';c.font=(large?'600 14px':'600 11px')+' "PingFang SC","Microsoft YaHei",sans-serif';
- for(const [x,y,text] of labels){
+ for(const [x,y,text,target] of labels){
    const lx=X(x),ly=Y(y),rx=c.measureText(text).width/2+6,ry=large?14:10;
    if(lx<rx||lx>w-rx||ly<ry||ly>h-ry)continue;
-   if(large&&((ly>h-67&&lx>w-160-rx)||(lx<107+rx&&ly>h-65)||(lx>w-39-rx&&ly<62)))continue;
+   if(large&&((ly>h-67&&lx>w-160-rx)||(lx<107+rx&&ly>h-65)||(lx>w-39-rx&&ly<62)||(lx<88+rx&&ly<53)))continue;
    if(!large&&ly>h-39&&lx<82+rx)continue;
-   if(Math.hypot(lx-X(here.x),ly-Y(here.y))<23||points.some(t=>Math.abs(X(t.x)-lx)<rx&&Math.abs(Y(t.y)-ly)<ry))continue;
+   if(Math.hypot(lx-X(here.x),ly-Y(here.y))<23||points.some(t=>Math.abs(X(t.x)-lx)<rx+3&&Math.abs(Y(t.y)-ly)<ry+3))continue;
    if(drawn.some(([x,y,r])=>Math.abs(x-lx)<rx+r&&Math.abs(y-ly)<ry*2))continue;
    drawn.push([lx,ly,rx]);
-  c.strokeStyle='#ffffffDF';c.lineWidth=3.2;c.strokeText(text,X(x),Y(y));
-  c.fillStyle=text==='明镜湖'?'#126c82':'#385655';c.fillText(text,X(x),Y(y));
+   if(large&&target)hotspots.push({x:lx,y:ly,rx,ry,target});
+   c.strokeStyle='#ffffffed';c.lineWidth=3.6;c.strokeText(text,lx,ly);
+   c.fillStyle=text==='明镜湖'?'#126c82':target?'#174e49':'#546561';c.fillText(text,lx,ly);
  }
  const xx=X(here.x),yy=Y(here.y),angle=yaw*rad-Math.PI/2,len=large?58:35;
  let g=c.createRadialGradient(xx,yy,1,xx,yy,len);g.addColorStop(0,'#006affbc');g.addColorStop(1,'#006aff10');
@@ -1067,8 +1742,10 @@ map.onclick=()=>{
  if(!large)return toggleMap();
  const {d}=tap;
  const rect=map.getBoundingClientRect(),distance=t=>Math.hypot(tap.x-rect.left-d.X(t.x),tap.y-rect.top-d.Y(t.y));
+ const hit=d.hotspots?.find(s=>Math.abs(s.x-(tap.x-rect.left))<=s.rx&&Math.abs(s.y-(tap.y-rect.top))<=s.ry);
+ if(hit)return teleport(hit.target);
  const t=points.slice().sort((a,b)=>distance(a)-distance(b))[0];
- if(distance(t)<(whole?13:25))teleport(t.id);else toast(whole?'点地名或绿线，直接去那里':'点选绿线上的圆点');
+ if(distance(t)<(whole?13:25))teleport(t.id);else toast(whole?'点地名或绿线，直接去那里':'点地名或绿线上的圆点');
 };
 map.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMap()}};
 // Distances follow the walkway, including the two shore branches and island stairs.
@@ -1086,23 +1763,70 @@ function distancesFrom(start){
  }
  return best;
 }
+// Keep human search separate from map keys. “21” must never lead to g21.
+const dorms={19:'court19',20:'w20',21:'yard21',22:'d22',23:'d23',24:'d24',25:'d25',26:'d26'};
+const dormOrder=Object.values(dorms);
+const placeIndex={
+ turnS:'操场西南角',mindS:'明德楼南侧',mingB:'明德楼 B 座 · 东门',faculty:'教工活动中心',fcEast:'教职餐厅',fcEnd:'教工活动中心东侧',
+ bamboo:'明文苑北侧 · 竹林',courtBridge:'明法苑东南桥',lawEast:'明法苑东侧',mock:'模拟法庭 · 正门外',
+ gate:'南门',g19:'明德楼 · 主教西门',yong:'庸夫楼南广场',libsq:'图书馆西广场',lw0:'图书馆正面',ln1:'天马讲堂外',
+ hc38:'桥上看明镜湖',ls10:'图书馆南侧',hc16:'操场西侧',e6:'明文苑 · 校史馆与摄影棚外',b1:'崇文桥西 · 看图书馆',
+ fork:'图书馆东平台',s4:'明镜湖南岸',n4:'明镜湖北岸',b3:'崇文桥 · 小岛入口',i2:'小岛 · 湖边长椅',i3:'小岛 · 柳树下',
+ e0:'东岸台阶',e2:'明文苑西口',e8:'明文苑 · 中庭喷泉',
+ court19:'19 号楼 · 南侧校道',w20:'20 号楼 · 西侧路口',yard21:'21 号楼 · 楼前',ball:'21 号楼前篮球场',
+ d22:'22 号楼 · 草坪北侧',d23:'23 号楼 · 西侧步道',d24:'24 号楼 · 林荫道',d25:'25 号楼 · 球场东侧',d26:'26 号楼 · 西侧步道',
+ lawn:'大草坪 · 图书馆对面',bank:'沿河步道东口',forest:'青春上政林南侧',quad:'河东 · 宿舍区十字路口',
+ wc1:'图书馆前路口',lotw3:'21 号楼前停车场',ash2:'大草坪西侧步道',lnw12:'20 号楼北侧步道'
+};
+const synonyms={
+ turnS:'操场 田径场 南操场 跑道 西侧直道',mindS:'明德楼南面 主教南侧',mingB:'主教B 主教B座 B座 明德B 明德楼B 明德楼B座 主教东门 圆筒 玻璃楼梯',
+ faculty:'教工活动中心 教师活动中心 教工中心 教工之家 教工餐厅',fcEast:'教职工餐厅 教工食堂 教师食堂 教工餐厅侧门 教职餐厅侧门',
+ bamboo:'竹子 竹林 明文苑北 A区停车位 树池',courtBridge:'东南桥 明法苑桥 崇法东路桥 湖边桥',lawEast:'B区 法学院 明法苑 法学楼',mock:'模拟法庭 模庭 模法 法庭 模拟法庭大门',
+ gate:'起点 首页 正门 大门 南校门 东大门',g19:'主教 主教学楼 明德楼 明德西门 主教西门 明德楼西门 主教学楼西门',g15:'主教南侧 主教南门',g24:'主教北侧 主教北门',
+ yong:'拥富楼 雍福楼 庸富楼 雍富楼 信息楼 庸夫',libsq:'图书馆门口 图书馆正门 图书馆西门 图书馆大门 西门 广场',
+ ln1:'讲堂 天马礼堂',hc16:'田径场 体育场 操场西侧',lw1:'图书馆入口',i2:'椅子 湖心岛',i3:'柳荫 湖心岛',
+ fork:'图书馆东面 崇文桥西',e6:'A3 A4 南连廊 北连廊 明文苑 孝石馆 校史 纪录片学院 蓝教室 影棚 摄影棚',e8:'水池 喷水池',
+ lawn:'大草地 草地 图书馆西侧',bank:'河边 河畔 沿河小路 石板路',forest:'青春上阵林 青春林 情人坡 石板路 林荫小道',
+ ball:'篮球架 篮球场 球场 宿舍区篮球场 河东篮球场',lotw3:'停车位 车位 停车场 宿舍停车场 河东停车场',
+ quad:'学生公寓 宿舍区 河东宿舍 石板路',r24:'24号楼东口 林荫道',zebra:'图书馆斑马线 过马路'
+};
+for(const [num,id] of Object.entries(dorms)){
+ synonyms[id]=['','河东','宿舍','宿舍楼','公寓','学生公寓','河东宿舍','河东公寓'].flatMap(s=>
+  [s+num+'号楼',s+num+'号宿舍',s+num+'号公寓',s+num+'栋',s+num+'楼']).join(' ');
+}
+const chineseNums=['十九','二十','二十一','二十二','二十三','二十四','二十五','二十六'];
+function normalized(word){
+ return word.normalize('NFKC').toLowerCase().replace(/[\s·•\-_，。]/g,'').replace(/二十[一二三四五六]?|十九/g,m=>String(19+chineseNums.indexOf(m)));
+}
+const directory=[...new Set([...net.landmarks,...Object.keys(placeIndex),...Object.keys(synonyms),...Object.keys(nodes)])].map(id=>{
+ const title=placeIndex[id]||nodes[id].name;
+ const terms=[title,nodes[id].name,...(synonyms[id]||'').split(' ')].filter(Boolean).map(normalized);
+ return {id,title,terms};
+});
+function matches(term){
+ if(!term)return net.landmarks;
+ const match=term.match(/^(?:河东)?(?:学生)?(?:宿舍区?|宿舍楼|公寓|寝室|寝室楼)?第?(19|2[0-6])(?:号|#|幢|栋)?(?:楼|宿舍楼?|寝室楼?|公寓|学生公寓)?$/);
+ if(match)return [dorms[match[1]]];
+ if(/^(?:河东)?(?:学生)?(?:宿舍区?|公寓区?|宿舍楼|寝室楼?|寝室区)$/.test(term))return dormOrder;
+ if(term==='河东')return ['quad',...dormOrder,'ball','bank','lawn','lotw3'];
+ const rank=({terms})=>terms.reduce((p,t)=>Math.min(p,t===term?0:t.startsWith(term)?1:t.includes(term)?2:3),3);
+ const seen=new Set();
+ return directory.map(item=>({...item,score:rank(item)})).filter(t=>t.score<3)
+  .sort((a,b)=>a.score-b.score).filter(({title})=>!seen.has(title)&&seen.add(title)).map(t=>t.id);
+}
 function results(){
- const metres=distancesFrom(here.id);
- const term=$('#search').value.trim().toLowerCase(),r=$('#results');r.replaceChildren();
- const titles={gate:'南门',g19:'明德楼 · 主教西门',yong:'庸夫楼南广场',libsq:'图书馆西广场',lw0:'图书馆正面',ln1:'天马讲堂外',hc38:'桥上看明镜湖',ls10:'图书馆南侧',hc16:'操场西侧',e6:'明文苑 · 校史馆与摄影棚外',b1:'崇文桥西 · 看图书馆',fork:'图书馆东平台',s4:'明镜湖南岸',n4:'明镜湖北岸',b3:'崇文桥 · 小岛入口',i2:'小岛 · 湖边长椅',i3:'小岛 · 柳树下',e0:'东岸台阶',e2:'明文苑西口',e8:'明文苑 · 中庭喷泉'};
- let arr=net.landmarks.slice();
- if(term){
-  const aliases={e8:'水池 喷水池',gate:'起点 首页 正门 大门 南校门 东大门',g19:'主教 主教学楼 明德楼 明德西门',g15:'主教南侧 主教南门',g24:'主教北侧 主教北门',yong:'拥富楼 雍福楼 庸富楼 信息楼 庸夫',libsq:'图书馆门口 图书馆正门 图书馆西门 图书馆大门 西门 广场',ln1:'讲堂 天马礼堂',hc16:'田径场 体育场 操场西侧',lw1:'图书馆入口',i2:'椅子 湖心岛',i3:'柳荫 湖心岛',fork:'图书馆东面 崇文桥西',e6:'A3 A4 南连廊 北连廊 明文苑 孝石馆 校史 纪录片学院 蓝教室 影棚 摄影棚'};
-  arr=[...new Set([...arr,...Object.keys(nodes)])].filter(k=>(nodes[k].name+' '+(titles[k]||'')+' '+(aliases[k]||'')+' '+k).toLowerCase().includes(term));
- }
+ const metres=distancesFrom(here.id),term=normalized($('#search').value),r=$('#results');
+ r.replaceChildren();r.scrollTop=0;
+ const arr=matches(term);
  for(const k of arr){
   const b=document.createElement('button'),t=nodes[k];b.setAttribute('aria-current',k===here.id);
+  b.dataset.point=k;
   b.innerHTML='<span data-icon="pin">'+icon('pin')+'</span><b></b><small></small>';
-  b.querySelector('b').textContent=titles[k]||t.name;
+  b.querySelector('b').textContent=placeIndex[k]||t.name;
   b.querySelector('small').textContent=k===here.id?'你在这里':metres[k]==null?'直接去':'沿路约 '+Math.round(metres[k])+' 米';
   b.onclick=()=>teleport(k);r.append(b);
  }
- if(!arr.length)r.innerHTML='<p>没找到这个地方，试试搜“图书馆”或“长椅”。</p>';
+ if(!arr.length)r.innerHTML='<p>没找到这个地方，试试搜「21 号楼」或「图书馆」。</p>';
 }
 function togglePicker(open=picker.hidden){
  if(open&&large)toggleMap();
