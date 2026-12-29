@@ -247,7 +247,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=510';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=51101';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -732,10 +732,10 @@ const landings={
  'ln15>ln14':[5.3576,0.1225],
  'ln15>ln16':[5.6,0.1195,-0.0,0.00051],
  'ln16>ln15':[5.6,0.12131,-0.00016,0.00043],
- 'ln16>ln17':[5.6,0.11524,-0.0,0.00051],
- 'ln17>ln16':[5.6,0.11663,-0.0,0.00051],
- 'ln17>ln18':[5.6,0.11119,-0.0001,0.00049],
- 'ln18>ln17':[5.6,0.11251,-1e-05,0.00041],
+ 'ln16>ln17':[5.6,0.11524,0.0,0.00051],
+ 'ln17>ln16':[5.6,0.11663,0.0,0.00051],
+ 'ln17>ln18':[5.6,0.11117,-0.00015,0.00047],
+ 'ln18>ln17':[5.6,0.11251,-1e-05,0.00042],
  'ln18>ln19':[5.6,0.10638,-0.00035,0.00092],
  'ln19>ln18':[5.6,0.10581,-0.0004,0.00036],
  'ln19>ln20':[5.6,0.13388,0.00054,-0.00354],
@@ -1271,8 +1271,8 @@ const landings={
  'hc27>fc1':[5.6,0.117],
  'fc1>hc27':[3.81934,0.09943,9e-05,0.02343],
  'fc1>faculty':[5.6,0.117],
- 'faculty>fc1':[5.6,0.117],
- 'faculty>fc2':[5.6,0.117],
+ 'faculty>fc1':[5.6,0.117,0.00042,0.00109],
+ 'faculty>fc2':[5.6,0.117,-6e-05,0.00023],
  'fc2>faculty':[5.6,0.117],
  'fc2>fc3':[5.6,0.117],
  'fc3>fc2':[5.6,0.117],
@@ -1319,7 +1319,7 @@ const landings={
  'ce13>eastHead':[5.6,0.12703,0.01586,0.0136],
  'eastHead>ce13':[5.6,0.117],
  'eastHead>courtBridge':[5.6,0.2685,0.00012,2e-05],
- 'courtBridge>eastHead':[5.6,0.2685,0.00012,2e-05],
+ 'courtBridge>eastHead':[5.6,0.2685,0.0002,4e-05],
  'courtBridge>ce14':[5.6,0.2685],
  'ce14>courtBridge':[5.6,0.2685,-0.00062,-0.00012],
  'ce14>ce15':[5.6,0.271,-0.00035,-7e-05],
@@ -1523,7 +1523,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=510';
+const planUrl='assets/views/map.webp?v=51101';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
@@ -1888,7 +1888,7 @@ $('#info').onclick=()=>$('#about').showModal();
 all('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
 $('#share').onclick=async()=>{
  if(!here)return;persist();
- const url=location.protocol==='file:'||['localhost','127.0.0.1','::1'].includes(location.hostname)?'https://jimmery11235.github.io/shupl-walk/#'+locationKey():location.origin+location.pathname+'#'+locationKey();
+ const url=location.protocol==='file:'||['localhost','127.0.0.1','::1'].includes(location.hostname)?'https://jimmery11235.github.io/shupl-walk/?v=51101#'+locationKey():location.origin+location.pathname+'?v=51101#'+locationKey();
  try{
   if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:document.title,url});
   else {await navigator.clipboard.writeText(url);toast('链接已复制，打开就能看到这里')}
