@@ -247,7 +247,7 @@ function photo(id,priority='high'){
   const deadline=setTimeout(()=>{fail();img.removeAttribute('src')},30000);
   img.onload=()=>{clearTimeout(deadline);if(!expired)resolve(img)};
   img.onerror=fail;
-  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=51101';
+  img.fetchPriority=priority;img.decoding='async';img.src='assets/views/'+id+'.webp?v=511';
  });
  cache.set(id,task);
  while(cache.size>5)cache.delete(cache.keys().next().value);
@@ -730,7 +730,7 @@ const landings={
  'ln14>ln13':[5.3612,0.1225],
  'ln14>ln15':[5.3576,0.12239,-0.00012,0.00015],
  'ln15>ln14':[5.3576,0.1225],
- 'ln15>ln16':[5.6,0.1195,-0.0,0.00051],
+ 'ln15>ln16':[5.6,0.1195,0.0,0.00051],
  'ln16>ln15':[5.6,0.12131,-0.00016,0.00043],
  'ln16>ln17':[5.6,0.11524,0.0,0.00051],
  'ln17>ln16':[5.6,0.11663,0.0,0.00051],
@@ -770,14 +770,14 @@ const landings={
  'hc7>hc6':[5.6,0.063,0.00051,-0.0],
  'hc7>hc8':[5.6,0.063],
  'hc8>hc7':[5.6,0.063,-0.00051,0.0],
- 'hc8>hc9':[5.6,0.067,-0.0008,0.0],
+ 'hc8>hc9':[5.6,0.067],
  'hc9>hc8':[5.6,0.063],
- 'hc9>hc10':[5.6,0.063],
- 'hc10>hc9':[5.6,0.063,0.0008,0.0],
- 'hc10>hc11':[5.6,0.07377,0.0,0.01496],
+ 'hc9>hc10':[5.6,0.067],
+ 'hc10>hc9':[5.6,0.067],
+ 'hc10>hc11':[5.6,0.07084,0.00161,0.01479],
  'hc11>hc10':[5.6,0.063],
  'hc11>hc12':[5.2555,0.07483,-0.01802,6e-05],
- 'hc12>hc11':[5.2555,0.08187,-0.013,2e-05],
+ 'hc12>hc11':[5.2555,0.08188,-0.01299,1e-05],
  'hc12>hc13':[3.9501,0.069,0.00863,0.0],
  'hc13>hc12':[3.9501,0.063,-0.01364,4e-05],
  'hc13>hc14':[4.4251,0.06991,0.01268,-3e-05],
@@ -822,18 +822,18 @@ const landings={
  'hc33>hc32':[5.6,0.117],
  'hc33>hc34':[5.6,0.117],
  'hc34>hc33':[5.6,0.117],
- 'hc34>hc35':[5.225,0.117],
+ 'hc34>hc35':[5.6,0.117,0.00064,-0.00629],
  'hc35>hc34':[5.6,0.117],
  'hc35>hc36':[5.6,0.117],
  'hc36>hc35':[5.6,0.117],
- 'hc36>hc37':[5.31,0.12],
- 'hc37>hc36':[5.395,0.12],
+ 'hc36>hc37':[4.885,0.12],
+ 'hc37>hc36':[4.715,0.12],
  'hc37>hc38':[5.6,0.272],
- 'hc38>hc37':[5.6,0.272,-0.00443,-0.00089],
+ 'hc38>hc37':[5.14,0.272],
  'hc38>hc39':[5.31,0.272],
  'hc39>hc38':[5.6,0.272,0.0,-0.00171],
  'hc39>hc40':[5.6,0.21645,9e-05,-0.0485],
- 'hc40>hc39':[5.6,0.272,-0.00354,0.00147],
+ 'hc40>hc39':[6.33,0.272],
  'hc40>hc41':[2.895,0.08785,-0.00235,-0.02435],
  'hc41>hc40':[2.895,0.117],
  'hc41>wc0':[5.6,0.063,0.00015,0.00073],
@@ -857,19 +857,19 @@ const landings={
  'ls4>ls5':[5.6,0.117],
  'ls5>ls4':[5.6,0.117],
  'ls5>ls6':[5.6,0.063],
- 'ls6>ls5':[4.035,0.063],
+ 'ls6>ls5':[4.545,0.063],
  'ls6>ls7':[5.6,0.063],
  'ls7>ls6':[5.6,0.063],
  'ls7>ls8':[5.6,0.063],
  'ls8>ls7':[5.6,0.063],
  'ls8>ls9':[5.6,0.063],
- 'ls9>ls8':[5.6,0.063,0.00032,0.00166],
+ 'ls9>ls8':[5.6,0.063],
  'ls9>ls10':[5.6,0.063],
  'ls10>ls9':[5.6,0.063],
  'ls10>ls11':[5.6,0.063],
  'ls11>ls10':[5.6,0.063],
- 'ls11>ls12':[5.1043,0.063],
- 'ls12>ls11':[5.1043,0.063],
+ 'ls11>ls12':[5.6,0.063],
+ 'ls12>ls11':[5.6,0.063,-0.00059,0.0009],
  'ls12>ls13':[5.6,0.063],
  'ls13>ls12':[5.6,0.063],
  'ls13>ls14':[5.6,0.063],
@@ -886,10 +886,10 @@ const landings={
  'ls19>ls18':[5.6,0.13765,0.00262,0.00364],
  'ls19>ls20':[5.6,0.117],
  'ls20>ls19':[5.6,0.14181,-0.00746,0.00532],
- 'ls20>ls21':[5.0764,0.117],
- 'ls21>ls20':[5.0764,0.117],
- 'ls21>s6':[5.225,0.13073,0.00303,0.00079],
- 's6>ls21':[5.6,0.12015,0.00329,0.00033],
+ 'ls20>ls21':[5.0266,0.117],
+ 'ls21>ls20':[5.0266,0.117],
+ 'ls21>s6':[5.225,0.13052,0.00302,0.00077],
+ 's6>ls21':[5.6,0.12019,0.00325,0.00033],
  'wc1>zebra':[5.6,0.10495,-0.03431,-0.0],
  'zebra>wc1':[5.6,0.031],
  'zebra>lawn':[4.29,0.069,-0.01045,-0.0],
@@ -1264,16 +1264,16 @@ const landings={
  'mwk26>mwk25':[5.6,0.117,0.00456,-0.00012],
  'mwk26>mwk27':[5.6,0.11193,0.01541,-0.00031],
  'mwk27>mwk26':[5.6,0.11308,0.01427,-0.00029],
- 'mwk27>mwk28':[5.4963,0.07978,-0.00209,-0.00631],
+ 'mwk27>mwk28':[5.4963,0.0795,-0.00192,-0.0084],
  'mwk28>mwk27':[5.4963,0.10766,0.01404,-0.00027],
- 'mwk28>hc10':[5.4963,0.063],
- 'hc10>mwk28':[5.4963,0.07464,-0.00206,-0.00625],
+ 'mwk28>hc10':[5.4963,0.063,0.0,0.00052],
+ 'hc10>mwk28':[5.4963,0.07262,-0.00118,-0.0063],
  'hc27>fc1':[5.6,0.117],
  'fc1>hc27':[3.81934,0.09943,9e-05,0.02343],
- 'fc1>faculty':[5.6,0.117],
+ 'fc1>faculty':[5.6,0.117,0.0,0.00139],
  'faculty>fc1':[5.6,0.117,0.00042,0.00109],
  'faculty>fc2':[5.6,0.117,-6e-05,0.00023],
- 'fc2>faculty':[5.6,0.117],
+ 'fc2>faculty':[5.6,0.117,0.0,0.00076],
  'fc2>fc3':[5.6,0.117],
  'fc3>fc2':[5.6,0.117],
  'fc3>fcEast':[5.6,0.117],
@@ -1316,14 +1316,14 @@ const landings={
  'ce12>ce11':[5.6,0.117],
  'ce12>ce13':[5.6,0.117],
  'ce13>ce12':[5.6,0.117],
- 'ce13>eastHead':[5.6,0.12703,0.01586,0.0136],
+ 'ce13>eastHead':[5.6,0.12976,0.01249,0.02271],
  'eastHead>ce13':[5.6,0.117],
- 'eastHead>courtBridge':[5.6,0.2685,0.00012,2e-05],
+ 'eastHead>courtBridge':[5.6,0.2685,0.0002,4e-05],
  'courtBridge>eastHead':[5.6,0.2685,0.0002,4e-05],
  'courtBridge>ce14':[5.6,0.2685],
- 'ce14>courtBridge':[5.6,0.2685,-0.00062,-0.00012],
- 'ce14>ce15':[5.6,0.271,-0.00035,-7e-05],
- 'ce15>ce14':[5.6,0.271,0.0008,0.00037],
+ 'ce14>courtBridge':[5.6,0.2685],
+ 'ce14>ce15':[5.6,0.2685,-0.00028,-6e-05],
+ 'ce15>ce14':[5.6,0.2685,0.00023,0.00041],
  'ce15>ce16':[5.6,0.117],
  'ce16>ce15':[5.6,0.117],
  'ce16>ce17':[5.6,0.117],
@@ -1523,7 +1523,7 @@ function requestDraw(){
 // The illustrated map comes from a separate top-down render. No GPS or tile service.
 const plan=new Image(),mapHands=new Map();let large=false,mapZoom=1,mapCenter=[0,0],mp,dragMap;
 let planFailed=false,planSerial=0;
-const planUrl='assets/views/map.webp?v=51101';
+const planUrl='assets/views/map.webp?v=511';
 plan.onerror=()=>{
  planFailed=true;
  if(here)requestDraw();
@@ -1888,7 +1888,7 @@ $('#info').onclick=()=>$('#about').showModal();
 all('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
 $('#share').onclick=async()=>{
  if(!here)return;persist();
- const url=location.protocol==='file:'||['localhost','127.0.0.1','::1'].includes(location.hostname)?'https://jimmery11235.github.io/shupl-walk/?v=51101#'+locationKey():location.origin+location.pathname+'?v=51101#'+locationKey();
+ const url=location.protocol==='file:'||['localhost','127.0.0.1','::1'].includes(location.hostname)?'https://jimmery11235.github.io/shupl-walk/?v=511#'+locationKey():location.origin+location.pathname+'?v=511#'+locationKey();
  try{
   if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:document.title,url});
   else {await navigator.clipboard.writeText(url);toast('链接已复制，打开就能看到这里')}
