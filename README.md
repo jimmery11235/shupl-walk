@@ -37,7 +37,7 @@
 
 [Explore the residence halls](https://jimmery11235.github.io/shupl-walk/?v=511#yard21) · [Start at the South Gate](https://jimmery11235.github.io/shupl-walk/?v=511) · [Meet at the library](https://jimmery11235.github.io/shupl-walk/?v=511#libsq) · [Sit by the lake](https://jimmery11235.github.io/shupl-walk/?v=511#i2,148,-16,1.24)
 
-“I’m at the library.” “Which side? I can’t see you.”
+'hallo，hao are u.' 'nice 2 meet u, and u?' 'nice 2 seee u too.”
 
 I turned some of my favourite walks around the Qingpu campus of Shanghai University of Political Science and Law into a panoramic tour. Found a good meeting spot? Tap **Share** in the top right. The link opens at the same spot, facing the same way.
 
