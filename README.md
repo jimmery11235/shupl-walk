@@ -12,9 +12,9 @@
 我把上海政法学院（大学！！！！）青浦校区做成了全景地图的亚子。下次约好诡秘or好bro见面的时候，试试走到约好的地方，点右上角的**分享**。
 你的好盆友打开链接之后，看到的就是你现在站的位置，连朝向都一样哦。
 
-## 下课了，去哪压马路？
+## 下课了，去哪里chill？
 
-要回宿舍？从[图书馆前的路口](https://jimmery11235.github.io/shupl-walk/?v=511#wc1,-73,-6,1)过街，沿着[大草坪](https://jimmery11235.github.io/shupl-walk/?v=511#lawn)往北走。也可以直接到[21 号楼前的篮球场](https://jimmery11235.github.io/shupl-walk/?v=511#ball)看看。
+要回宿舍整点小零食？从[图书馆前的路口](https://jimmery11235.github.io/shupl-walk/?v=511#wc1,-73,-6,1)过街，沿着[大草坪](https://jimmery11235.github.io/shupl-walk/?v=511#lawn)往北走。也可以直接到[21 号楼前的篮球场](https://jimmery11235.github.io/shupl-walk/?v=511#ball)看看。
 
 从[南门](https://jimmery11235.github.io/shupl-walk/?v=511)进来，走到梧桐道中段，往右看就是[明德楼](https://jimmery11235.github.io/shupl-walk/?v=511#g19)。再往前走，到[庸夫楼](https://jimmery11235.github.io/shupl-walk/?v=511#yong)前右拐，沿着操场西侧的直路过桥，就到[图书馆西广场](https://jimmery11235.github.io/shupl-walk/?v=511#libsq)了。
 
