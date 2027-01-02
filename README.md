@@ -1,16 +1,18 @@
 <h1 align="center">漫游上政</h1>
 
 <p align="center">
-  <a href="https://jimmery11235.github.io/shupl-walk/?v=511"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/?v=511#yard21">去河东</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/?v=511#libsq">去图书馆</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/?v=511#i2,148,-16,1.24">在湖边坐坐</a>
+  <a href="https://jimmery11235.github.io/shupl-walk/?v=511"><strong>进校园逛逛</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/film/"><strong>▶ 看短片</strong></a>　·　<a href="https://jimmery11235.github.io/shupl-walk/?v=511#yard21">去河东</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/?v=511#libsq">去图书馆</a>　·　<a href="https://jimmery11235.github.io/shupl-walk/?v=511#i2,148,-16,1.24">在湖边坐坐</a>
 </p>
 
-[![从崇文桥望向图书馆的插画，点图站到桥上](assets/guide/lake.webp)](https://jimmery11235.github.io/shupl-walk/?v=511#b8,-89,3,1.4)
+[![播放《漫游上政》校园短片，时长 1 分 25 秒。银河下的操场。](film/night.jpg)](https://jimmery11235.github.io/shupl-walk/film/)
 
 > 「oi我到图书馆了。」  
 > 「你在哪边？我怎么没看见你？」
 
 我把上海政法学院（大学！！！！）青浦校区做成了全景地图的亚子。下次约好诡秘or好bro见面的时候，试试走到约好的地方，点右上角的**分享**。
 你的好盆友打开链接之后，看到的就是你现在站的位置，连朝向都一样哦。
+
+[![从崇文桥望向图书馆的插画，点图站到桥上](assets/guide/lake.webp)](https://jimmery11235.github.io/shupl-walk/?v=511#b8,-89,3,1.4)
 
 ## 下课了，去哪里chill？
 
@@ -70,4 +72,4 @@ Drag to look around. Tap a white arrow to walk, or choose a direction at a junct
 
 ---
 
-街景由校园三维模型渲染，插画参考实拍照片，用 AI 绘制。网页代码按 [GPL-3.0-only](LICENSE.txt) 开源。全景、底图和插画另行保留权利。[素材与署名](assets/NOTICE.md)
+街景由校园三维模型渲染，插画参考实拍照片，用 AI 绘制。网页代码按 [GPL-3.0-only](LICENSE.txt) 开源。全景、底图、插画和短片另行保留权利。[素材与署名](assets/NOTICE.md)
